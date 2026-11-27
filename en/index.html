@@ -320,7 +320,18 @@ const $ = (id) => document.getElementById(id);
 
 /* ================= Мова: українська / English ================= */
 const BASE = location.pathname.replace(/en\/(index\.html)?$/, '').replace(/index\.html$/, '');
-let LANG = /\/en\/(index\.html)?$/.test(location.pathname) || /[?&]lang=en\b/.test(location.search) ? 'en' : 'uk';
+/**
+ * Мова: адреса /en/ або ?lang=en → англійська; інакше — збережений вибір людини;
+ * інакше — мова телефону (українська чи російська → українська, решта → англійська).
+ */
+function detectLang() {
+  if (/\/en\/(index\.html)?$/.test(location.pathname) || /[?&]lang=en\b/.test(location.search)) return 'en';
+  if (/[?&]lang=uk\b/.test(location.search)) return 'uk';
+  try { const saved = localStorage.getItem('bt-lang'); if (saved === 'en' || saved === 'uk') return saved; } catch { /* приватний режим */ }
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language || 'uk'];
+  return langs.some((l) => /^(uk|ru)\b/i.test(l)) ? 'uk' : 'en';
+}
+let LANG = detectLang();
 
 /** Статичні тексти сторінки англійською (українські беруться з розмітки) */
 const EN = {
