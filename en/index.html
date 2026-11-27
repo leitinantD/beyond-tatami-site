@@ -92,6 +92,7 @@
   .choice .grow { flex: 1; }
   .choice b { display: block; font-size: 17px; }
   .choice .p { font-family: var(--serif); font-size: 30px; line-height: 1; }
+  .methods { text-align: center; font: 600 14px var(--sans); color: var(--muted); margin-top: 10px; letter-spacing: .02em; }
   .note { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--sky); color: var(--sky-text); font-weight: 500; }
   .error { color: var(--danger); font-weight: 500; margin-top: 10px; min-height: 0; }
   .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; font-size: 14px; color: var(--muted); }
@@ -271,6 +272,8 @@
             <p class="eyebrow" data-i18n="p1">1 · Оплата</p>
             <div class="note hidden" id="pay-fx" style="margin:0 0 12px" data-i18n="fx_note">Оплата в гривнях.</div>
             <a class="btn block" id="jar" target="_blank" rel="noopener">Оплатити на банку</a>
+            <div class="methods" id="pay-methods">Apple Pay · Google Pay · Visa · Mastercard</div>
+            <div class="note hidden" id="no-details" style="margin:0"></div>
             <div id="card-box" class="hidden" style="margin-top:18px">
               <div class="label" id="card-holder">Картка</div>
               <div class="cardno" id="card-no"></div>
@@ -353,7 +356,7 @@ const EN = {
   upload_hint: 'Screenshot or PDF, up to 10 MB', another: 'Book someone else', save_link: 'Save this link to come back to the payment:', link_word: 'link to your booking',
   footer: '© Beyond Tatami · karate competition photo &amp; video', privacy: 'Privacy policy',
   ph_name: 'First name Last name', ph_phone: '+44 7700 900123',
-  fx_note: 'Pay by Visa or Mastercard from any country on the secure Monobank page. The page shows the amount in the local Ukrainian currency — your bank converts it automatically.',
+  fx_note: 'Pay with Apple Pay, Google Pay or any Visa / Mastercard on the secure Monobank page. The page shows the amount in the local Ukrainian currency — your bank converts it automatically.',
 };
 
 /** Тексти, що змінюються під час роботи: [українською, англійською] */
@@ -374,6 +377,7 @@ const D = {
   paid: ['Оплату підтверджено', 'Payment confirmed'], paidT: ['До зустрічі на змаганнях! Фотограф уже знає про вас.', 'See you at the competition! The photographer already knows about you.'],
   rejected: ['Оплату не знайдено. Перевірте суму й реквізити та надішліть квитанцію ще раз.', 'We could not find the payment. Check the amount and details and upload the receipt again.'],
   copied: ['Скопійовано', 'Copied'], uploading: ['Завантажуємо…', 'Uploading…'], upload: ['Я оплатив(ла) — додати квитанцію', 'I have paid — upload receipt'],
+  noDetails: ['Реквізити для оплати з’являться тут найближчим часом. Ваш запис збережено — ми зв’яжемося з вами.', 'Payment details will appear here shortly. Your booking is saved — we will contact you.'],
   tooBig: ['Файл більший за 10 МБ', 'The file is larger than 10 MB'], loadFail: ['Не вдалося завантажити', 'Could not load'],
   docTitle: ['Beyond Tatami — фото і відео на змаганнях з карате', 'Beyond Tatami — karate competition photo & video'],
   docDesc: ['Запис і оплата фото- та відеозйомки вашого виступу на змаганнях з карате. Фотограф знає час і татамі.', 'Book and pay for photo and video coverage of your bout at karate competitions. The photographer knows your tatami and time.'],
@@ -637,6 +641,13 @@ function showPay(r, quiet) {
     const u = new URL(s.jar_url); u.searchParams.set('a', String(Math.round(r.price / 100))); u.searchParams.set('t', comment.slice(0, 100));
     $('jar').href = u.toString(); $('jar').textContent = `${t('pay')} ${regPrice(r)}`; $('jar').classList.remove('hidden');
   } else $('jar').classList.add('hidden');
+  $('pay-methods').classList.toggle('hidden', !s.jar_url);
+  // реквізити ще не внесені — пояснюємо людині, а не показуємо порожній блок
+  const noDetails = !s.jar_url && (foreign || !s.card_number);
+  $('no-details').classList.toggle('hidden', !noDetails);
+  $('no-details').textContent = noDetails ? t('noDetails') : '';
+  $('pay-fx').classList.toggle('hidden', !foreign || noDetails);
+  $('upload-text').textContent = t('upload');
   // іноземцям — лише банка (вона приймає картки будь-якої країни); переказ на картку — для українців
   $('card-box').classList.toggle('hidden', !s.card_number || foreign);
   $('copy-card').classList.toggle('hidden', !s.card_number || foreign);
