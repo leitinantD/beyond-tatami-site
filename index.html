@@ -92,8 +92,6 @@
   .choice .grow { flex: 1; }
   .choice b { display: block; font-size: 17px; }
   .choice .p { font-family: var(--serif); font-size: 30px; line-height: 1; }
-  .usd { font: 500 15px var(--sans); color: var(--muted); }
-  .pcol { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .note { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--sky); color: var(--sky-text); font-weight: 500; }
   .error { color: var(--danger); font-weight: 500; margin-top: 10px; min-height: 0; }
   .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; font-size: 14px; color: var(--muted); }
@@ -249,7 +247,7 @@
           <label class="consent"><input type="checkbox" id="consent"> <span data-i18n="consent">Погоджуюсь на обробку цих даних (ПІБ, дата народження, телефон) для запису на зйомку згідно з <a href="privacy.html" class="privacy-link" target="_blank">політикою конфіденційності</a>. Якщо записую дитину — я її законний представник.</span></label>
           <div class="sticky-total">
             <span class="muted" data-i18n="to_pay">До сплати</span>
-            <span style="text-align:right"><span class="sum" id="total">—</span><span class="usd" id="total-usd" style="display:block"></span></span>
+            <span class="sum" id="total">—</span>
           </div>
           <div class="error" id="form-error"></div>
           <button class="btn block" id="submit" type="submit" style="margin-top:14px" disabled>Записатися</button>
@@ -266,7 +264,6 @@
           <div class="name" id="pay-name"></div>
           <div style="color:#CBB9AC" id="pay-what"></div>
           <div class="sum" id="pay-sum"></div>
-          <div class="usd" id="pay-usd" style="color:#CBB9AC;font-size:17px"></div>
         </div>
 
         <div id="pay-steps">
@@ -356,7 +353,7 @@ const EN = {
   upload_hint: 'Screenshot or PDF, up to 10 MB', another: 'Book someone else', save_link: 'Save this link to come back to the payment:', link_word: 'link to your booking',
   footer: '© Beyond Tatami · karate competition photo &amp; video', privacy: 'Privacy policy',
   ph_name: 'First name Last name', ph_phone: '+44 7700 900123',
-  fx_note: 'You pay in Ukrainian hryvnias (UAH) — Visa and Mastercard from any country are accepted. Your bank converts the amount at its own rate; the dollar price is approximate (official NBU rate).',
+  fx_note: 'Pay by Visa or Mastercard from any country on the secure Monobank page. The page shows the amount in the local Ukrainian currency — your bank converts it automatically.',
 };
 
 /** Тексти, що змінюються під час роботи: [українською, англійською] */
@@ -377,7 +374,6 @@ const D = {
   paid: ['Оплату підтверджено', 'Payment confirmed'], paidT: ['До зустрічі на змаганнях! Фотограф уже знає про вас.', 'See you at the competition! The photographer already knows about you.'],
   rejected: ['Оплату не знайдено. Перевірте суму й реквізити та надішліть квитанцію ще раз.', 'We could not find the payment. Check the amount and details and upload the receipt again.'],
   copied: ['Скопійовано', 'Copied'], uploading: ['Завантажуємо…', 'Uploading…'], upload: ['Я оплатив(ла) — додати квитанцію', 'I have paid — upload receipt'],
-  fx: ['за курсом НБУ', 'at the official NBU rate'],
   tooBig: ['Файл більший за 10 МБ', 'The file is larger than 10 MB'], loadFail: ['Не вдалося завантажити', 'Could not load'],
   docTitle: ['Beyond Tatami — фото і відео на змаганнях з карате', 'Beyond Tatami — karate competition photo & video'],
   docDesc: ['Запис і оплата фото- та відеозйомки вашого виступу на змаганнях з карате. Фотограф знає час і татамі.', 'Book and pay for photo and video coverage of your bout at karate competitions. The photographer knows your tatami and time.'],
@@ -394,7 +390,7 @@ const ERR_EN = {
   BAD_BIRTH_DATE: 'Check the date of birth', BAD_NAME: 'Enter the full name', BAD_PERSON: 'Enter sex and date of birth', BAD_PHONE: 'Enter the phone number with the country code, e.g. +44 7700 900123',
   ALREADY_PAID: 'This person is already booked in this event and the payment is being checked or confirmed. Please contact us to change it',
   RATE_LIMIT: 'Too many bookings. Please try again later', NOT_FOUND: 'Booking not found', NO_RECEIPT: 'Please attach the receipt', FILE_TOO_BIG: 'The file is larger than 10 MB',
-  BAD_FILE: 'Photos (JPG, PNG, HEIC) or PDF only', UPLOAD: 'Could not upload the receipt. Please try again', NETWORK: 'No connection. Check your internet', INTERNAL: 'Something went wrong. Please try again',
+  RATE_UNAVAILABLE: 'Could not get the exchange rate. Please try again in a minute', BAD_FILE: 'Photos (JPG, PNG, HEIC) or PDF only', UPLOAD: 'Could not upload the receipt. Please try again', NETWORK: 'No connection. Check your internet', INTERNAL: 'Something went wrong. Please try again',
 };
 
 const MONTHS = {
@@ -412,8 +408,11 @@ const time = (ts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv',
 const discLabel = (d) => LANG === 'en'
   ? (d.kind === 'kata' ? 'Kata' : d.kind === 'phantom' ? 'Kumite phantom' : `Kumite ${d.weight} kg`)
   : (d.kind === 'kata' ? 'Ката' : d.kind === 'phantom' ? 'Куміте фантом' : `Куміте ${d.weight} кг`);
-/** Довідкова ціна в доларах (лише англійська версія): 100000 коп. → «≈ $22» */
-const usd = (k) => (LANG === 'en' && CAT?.usd_rate ? `≈ $${Math.max(1, Math.round(k / 100 / CAT.usd_rate))}` : '');
+/** Англійська версія — тільки євро. Ціна в € з пакета (задає адмін) або перерахунок з ₴ за курсом НБУ. */
+const eurFmt = (cents) => `€${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
+const pkgEur = (p) => p.price_eur || (CAT?.eur_rate ? Math.max(1, Math.round(p.price / 100 / CAT.eur_rate)) * 100 : null);
+const pkgPrice = (p) => (LANG === 'en' ? (pkgEur(p) ? eurFmt(pkgEur(p)) : '—') : money(p.price));
+const regPrice = (r) => (LANG === 'en' && r.price_eur ? eurFmt(r.price_eur) : money(r.price));
 const en = (o, f) => (LANG === 'en' && o?.[`${f}_en`]) || o?.[f] || '';
 const compLine = (c) => `${days(c.starts_on, c.ends_on)}${en(c, 'city') ? ` · ${en(c, 'city')}` : ''}`;
 
@@ -513,7 +512,7 @@ const DEMO_CAT = (() => {
     ],
     categories: cats, disciplines: discs,
     packages: [
-      { id: 'p1', audience: 'athlete', name: '1 поєдинок', name_en: '1 bout', description: '25 фото + відео до 10 сек.', description_en: '25 photos + video up to 10 sec', price: 50000 },
+      { id: 'p1', audience: 'athlete', name: '1 поєдинок', name_en: '1 bout', description: '25 фото + відео до 10 сек.', description_en: '25 photos + video up to 10 sec', price: 50000, price_eur: 1200 },
       { id: 'p2', audience: 'athlete', name: '2 поєдинки', name_en: '2 bouts', description: '40 фото + відео', description_en: '40 photos + video', price: 100000 },
       { id: 'p3', audience: 'athlete', name: '3 поєдинки', name_en: '3 bouts', description: '70 фото + 2 відео', description_en: '70 photos + 2 videos', price: 130000 },
       { id: 'p4', audience: 'athlete', name: 'Вся категорія', name_en: 'Whole category', description: '80+ фото + 2 відео + Reels', description_en: '80+ photos + 2 videos + Reels', price: 160000 },
@@ -521,7 +520,7 @@ const DEMO_CAT = (() => {
     ],
     settings: { jar_url: 'https://send.monobank.ua/jar/demo', card_number: '4441 1111 2222 3333', card_holder: 'Beyond Tatami', pay_comment: 'Фото' },
     schedule: [{ competition_id: 'k1', discipline_id: 'c11', tatami: 3, starts_at: `${y + 1}-03-14T12:52:00Z` }],
-    usd_rate: 45,
+    eur_rate: 48,
   };
 })();
 let demoReg = null;
@@ -531,7 +530,8 @@ async function demoApi(p, isForm) {
   if (p.action === 'catalog') return DEMO_CAT;
   if (p.action === 'status') return { registration: demoReg || { id: p.id, token: p.token, status: 'awaiting', price: 50000, full_name: 'Demo Athlete', competition_id: 'k1', package_id: 'p1' } };
   const pkg = DEMO_CAT.packages.find((x) => x.id === p.package_id);
-  demoReg = { id: 'demo', token: 'demo', status: 'awaiting', price: pkg.price, full_name: p.full_name, competition_id: p.competition_id, discipline_id: p.discipline_id, package_id: p.package_id };
+  const eur = p.currency === 'EUR' ? (pkg.price_eur || Math.max(1, Math.round(pkg.price / 100 / 48)) * 100) : null;
+  demoReg = { id: 'demo', token: 'demo', status: 'awaiting', price: eur ? Math.round(eur / 100 * 48) * 100 : pkg.price, price_eur: eur, full_name: p.full_name, competition_id: p.competition_id, discipline_id: p.discipline_id, package_id: p.package_id };
   return { registration: demoReg };
 }
 
@@ -583,15 +583,14 @@ function render() {
   const pk = CAT.packages.filter((p) => p.audience === aud);
   if (!pk.some((p) => p.id === st.pkg)) st.pkg = pk.length === 1 ? pk[0].id : null;
   $('pkgs').replaceChildren(...pk.map((p) => el('button', { type: 'button', class: p.id === st.pkg ? 'on' : '', onclick: () => { st.pkg = p.id; render(); } },
-    el('span', { class: 'grow' }, el('b', {}, en(p, 'name')), el('span', { class: 'muted' }, en(p, 'description'))), el('span', { class: 'pcol' }, el('span', { class: 'p' }, money(p.price)), usd(p.price) ? el('span', { class: 'usd' }, usd(p.price)) : null))));
+    el('span', { class: 'grow' }, el('b', {}, en(p, 'name')), el('span', { class: 'muted' }, en(p, 'description'))), el('span', { class: 'p' }, pkgPrice(p)))));
   const pkg = pk.find((p) => p.id === st.pkg);
-  $('total').textContent = pkg ? money(pkg.price) : '—';
-  $('total-usd').textContent = pkg ? usd(pkg.price) : '';
+  $('total').textContent = pkg ? pkgPrice(pkg) : '—';
 
   const ready = st.comp && $('name').value.trim().length >= 3 && st.pkg && phoneOk($('phone').value) && $('consent').checked &&
     (st.role !== 'athlete' || (st.sex && f.iso && st.disc));
   $('submit').disabled = !ready;
-  $('submit').textContent = pkg ? `${t('book')} · ${money(pkg.price)}` : t('book');
+  $('submit').textContent = pkg ? `${t('book')} · ${pkgPrice(pkg)}` : t('book');
 }
 
 function renderPackages() {
@@ -599,7 +598,7 @@ function renderPackages() {
     const tag = el('span', { class: 'eyebrow', style: 'margin:0' });
     tag.innerHTML = p.audience === 'official' ? t('forOfficials') : t('forAthletes');
     return el('div', { class: `pkg${p.audience === 'official' ? ' dark' : ''}` },
-      tag, el('span', { class: 'name' }, en(p, 'name')), el('span', { class: 'muted' }, en(p, 'description')), el('span', { class: 'price' }, money(p.price)), usd(p.price) ? el('span', { class: 'usd' }, usd(p.price)) : null);
+      tag, el('span', { class: 'name' }, en(p, 'name')), el('span', { class: 'muted' }, en(p, 'description')), el('span', { class: 'price' }, pkgPrice(p)));
   }));
   const c = CAT.competitions[0];
   $('hero-comp').textContent = c ? en(c, 'name') : t('soon');
@@ -624,9 +623,9 @@ function showPay(r, quiet) {
   $('pay-comp').textContent = comp ? en(comp, 'name') : t('yourBooking');
   $('pay-name').textContent = r.full_name;
   $('pay-what').textContent = [cat && en(cat, 'name'), disc && discLabel(disc), pkg && en(pkg, 'name')].filter(Boolean).join(' · ');
-  $('pay-sum').textContent = money(r.price);
-  $('pay-usd').textContent = usd(r.price) ? `${usd(r.price)} · ${t('fx')}` : '';
-  $('pay-fx').classList.toggle('hidden', LANG !== 'en');
+  const foreign = LANG === 'en' && !!r.price_eur;
+  $('pay-sum').textContent = regPrice(r);
+  $('pay-fx').classList.toggle('hidden', !foreign);
   $('pay-status').textContent = pick(STATUS[r.status]);
   $('pay-status').className = `status st-${r.status}`;
 
@@ -636,13 +635,15 @@ function showPay(r, quiet) {
   $('pay-steps').classList.toggle('hidden', !canPay);
   if (s.jar_url) {
     const u = new URL(s.jar_url); u.searchParams.set('a', String(Math.round(r.price / 100))); u.searchParams.set('t', comment.slice(0, 100));
-    $('jar').href = u.toString(); $('jar').textContent = `${t('pay')} ${money(r.price)}`; $('jar').classList.remove('hidden');
+    $('jar').href = u.toString(); $('jar').textContent = `${t('pay')} ${regPrice(r)}`; $('jar').classList.remove('hidden');
   } else $('jar').classList.add('hidden');
-  $('card-box').classList.toggle('hidden', !s.card_number);
-  $('copy-card').classList.toggle('hidden', !s.card_number);
+  // іноземцям — лише банка (вона приймає картки будь-якої країни); переказ на картку — для українців
+  $('card-box').classList.toggle('hidden', !s.card_number || foreign);
+  $('copy-card').classList.toggle('hidden', !s.card_number || foreign);
+  $('copy-sum').classList.toggle('hidden', foreign);
   $('card-no').textContent = s.card_number || '';
   $('card-holder').textContent = s.card_holder ? `${t('card')} · ${s.card_holder}` : t('card');
-  $('pay-comment').textContent = s.pay_comment ? `${t('comment')}: ${comment}` : '';
+  $('pay-comment').textContent = s.pay_comment && !foreign ? `${t('comment')}: ${comment}` : '';
 
   const done = $('pay-done');
   done.classList.toggle('hidden', canPay);
@@ -674,7 +675,7 @@ $('form').addEventListener('submit', async (e) => {
     const { registration } = await api({
       action: 'register', competition_id: st.comp, role: st.role, full_name: $('name').value, sex: st.role === 'athlete' ? st.sex : null,
       birth_date: st.role === 'athlete' ? f.iso : null, discipline_id: st.role === 'athlete' ? st.disc : null, package_id: st.pkg,
-      phone: $('phone').value, website: $('website').value,
+      phone: $('phone').value, website: $('website').value, currency: LANG === 'en' ? 'EUR' : 'UAH',
     });
     showPay(registration);
   } catch (err) {
