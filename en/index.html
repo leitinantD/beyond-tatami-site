@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beyond Tatami — фото і відео на змаганнях з карате</title>
+<meta name="description" content="Запис і оплата фото- та відеозйомки вашого виступу на змаганнях з карате. Фотограф знає час і татамі.">
+<meta name="theme-color" content="#FFF8E7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8E7; --sky: #CFE1E2; --espresso: #341F1A;
+    --card: #FFFCF4; --card-hi: #F2E8D2; --border: #E6D9BE;
+    --muted: #7A6A60; --faint: #A89A8C; --sky-text: #23464A;
+    --danger: #9A3A28; --danger-bg: #F4D9CF; --yellow-bg: #F4E6C4; --yellow-text: #7A5512;
+    --serif: 'Oranienbaum', 'Times New Roman', serif;
+    --sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--espresso); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .narrow { max-width: 620px; margin: 0 auto; }
+  .serif { font-family: var(--serif); text-transform: uppercase; font-weight: 400; letter-spacing: .01em; }
+  .eyebrow { font: 700 12px/1.4 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .hidden { display: none !important; }
+
+  /* шапка */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(255,248,231,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: var(--serif); font-size: 26px; text-transform: uppercase; text-decoration: none; letter-spacing: .02em; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 54px; padding: 0 26px; border-radius: 12px; border: 0;
+    background: var(--espresso); color: var(--cream); font: 700 16px var(--sans); text-decoration: none; cursor: pointer; transition: opacity .15s, transform .15s; }
+  .btn:hover { opacity: .9; } .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--espresso); border: 1.5px solid var(--espresso); }
+  .btn.sky { background: var(--sky); color: var(--sky-text); }
+  .btn.small { height: 46px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+  .btn.block { width: 100%; }
+  .btn.light { background: var(--cream); color: var(--espresso); }
+
+  /* перший екран */
+  .hero { padding-top: 56px; padding-bottom: 40px; display: grid; gap: 36px; grid-template-columns: 1.25fr 1fr; align-items: center; }
+  .hero h1 { font-family: var(--serif); text-transform: uppercase; font-weight: 400; font-size: clamp(54px, 9vw, 104px); line-height: .95; margin: 0 0 22px; }
+  .hero p.lead { font-size: 19px; color: var(--muted); max-width: 520px; margin: 0 0 30px; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-card { background: var(--espresso); color: var(--cream); border-radius: 20px; padding: 30px; }
+  .hero-card .eyebrow { color: var(--sky); }
+  .hero-card .big { font-family: var(--serif); font-size: 56px; line-height: 1; text-transform: uppercase; }
+  .hero-card ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 14px; }
+  .hero-card li { display: flex; gap: 12px; align-items: flex-start; color: #EDE0D0; }
+  .hero-card li svg { flex: none; margin-top: 2px; }
+
+  section { padding: 48px 0; }
+  h2 { font-family: var(--serif); text-transform: uppercase; font-weight: 400; font-size: clamp(38px, 6vw, 56px); line-height: 1; margin: 0 0 26px; }
+
+  /* пакети */
+  .packages { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .pkg { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .pkg .price { font-family: var(--serif); font-size: 44px; line-height: 1; margin-top: auto; padding-top: 14px; }
+  .pkg .name { font-weight: 700; font-size: 18px; }
+  .pkg.dark { background: var(--sky); border-color: var(--sky); }
+
+  /* кроки */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: s; }
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+  .step::before { counter-increment: s; content: counter(s); display: inline-flex; width: 38px; height: 38px; border-radius: 50%; background: var(--sky); color: var(--sky-text);
+    align-items: center; justify-content: center; font-family: var(--serif); font-size: 22px; margin-bottom: 14px; }
+  .step b { display: block; font-size: 18px; margin-bottom: 4px; }
+
+  /* форма */
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 26px; }
+  .field { margin-top: 18px; }
+  .field > label, .label { display: block; font: 500 14px var(--sans); color: var(--muted); margin-bottom: 7px; }
+  input[type=text], input[type=tel] { width: 100%; height: 54px; border-radius: 12px; border: 1px solid var(--border); background: #fff; padding: 0 16px;
+    font: 500 17px var(--sans); color: var(--espresso); outline: none; }
+  input:focus { border-color: var(--espresso); }
+  .seg { display: flex; flex-wrap: wrap; gap: 5px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 5px; }
+  .seg button, .pills button { font: 700 15px var(--sans); color: var(--espresso); cursor: pointer; }
+  .seg button { flex: 1 1 auto; min-width: 90px; height: 46px; border-radius: 12px; border: 0; background: transparent; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pills button { height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; }
+  .seg button.on, .pills button.on { background: var(--sky); border-color: var(--sky); color: var(--sky-text); }
+  .choice { display: grid; gap: 10px; }
+  .choice button { text-align: left; display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font: 400 16px var(--sans); color: var(--espresso); }
+  .choice button.on { border: 1.5px solid var(--espresso); background: var(--sky); }
+  .choice .grow { flex: 1; }
+  .choice b { display: block; font-size: 17px; }
+  .choice .p { font-family: var(--serif); font-size: 30px; line-height: 1; }
+  .note { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--sky); color: var(--sky-text); font-weight: 500; }
+  .error { color: var(--danger); font-weight: 500; margin-top: 10px; min-height: 0; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; font-size: 14px; color: var(--muted); }
+  .consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--espresso); }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .sticky-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .sticky-total .sum { font-family: var(--serif); font-size: 40px; line-height: 1; }
+
+  /* оплата */
+  .pay-head { background: var(--espresso); color: var(--cream); border-radius: 20px; padding: 26px; }
+  .pay-head .eyebrow { color: var(--sky); }
+  .pay-head .name { font-family: var(--serif); text-transform: uppercase; font-size: 34px; line-height: 1.05; }
+  .pay-head .sum { font-family: var(--serif); font-size: 64px; line-height: 1; margin-top: 14px; }
+  .status { display: inline-block; white-space: nowrap; flex: none; padding: 5px 11px; border-radius: 8px; font: 700 14px var(--sans); }
+  .st-awaiting { background: var(--yellow-bg); color: var(--yellow-text); }
+  .st-checking { background: var(--card-hi); color: var(--espresso); }
+  .st-paid { background: var(--sky); color: var(--sky-text); }
+  .st-rejected { background: var(--danger-bg); color: var(--danger); }
+  .cardno { font: 600 24px var(--sans); letter-spacing: .1em; margin-top: 6px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .upload { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed var(--faint); border-radius: 16px; padding: 26px;
+    text-align: center; cursor: pointer; background: #fff; }
+  .upload:hover { border-color: var(--espresso); }
+
+  .head-right { display: flex; align-items: center; gap: 10px; }
+  .lang { display: inline-flex; background: var(--card); border: 1.5px solid var(--espresso); border-radius: 999px; padding: 3px; }
+  .lang button { border: 0; background: transparent; color: var(--espresso); font: 700 14px var(--sans); height: 34px; padding: 0 12px; border-radius: 999px; cursor: pointer; }
+  .lang button.on { background: var(--espresso); color: var(--cream); }
+  .lang.big button { height: 40px; padding: 0 18px; font-size: 15px; }
+  .form-lang { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--sky); border-radius: 16px; padding: 12px 14px 12px 18px; margin-bottom: 14px; color: var(--sky-text); }
+  .form-lang .muted { color: var(--sky-text); font-weight: 600; }
+  footer { border-top: 1px solid var(--border); padding: 30px 0 44px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 480px) { .hide-sm { display: none; } }
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; padding-top: 34px; gap: 28px; }
+    .steps { grid-template-columns: 1fr; }
+    section { padding: 36px 0; }
+    .panel, .pay-head { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">Beyond Tatami</a>
+    <div class="head-right">
+      <div class="lang" role="group" aria-label="Мова / Language"><button type="button" data-lang="uk">УКР</button><button type="button" data-lang="en">ENG</button></div>
+      <a class="btn small hide-sm" href="#book" data-i18n="nav_book">Записатися</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow" data-i18n="hero_eyebrow">Фото і відео на змаганнях з карате</p>
+      <h1 data-i18n="hero_title">Ваш виступ —&nbsp;у&nbsp;кадрі</h1>
+      <p class="lead" data-i18n="hero_lead">Запишіть спортсмена на зйомку за дві хвилини. Фотограф знатиме категорію, татамі й час виступу і не пропустить жодного поєдинку.</p>
+      <div class="actions" style="align-items:center">
+        <a class="btn" href="#book" data-i18n="cta_book">Записатися на зйомку</a>
+        <a class="btn ghost" href="#prices" data-i18n="cta_prices">Пакети і ціни</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <p class="eyebrow" id="hero-eyebrow" data-i18n="next_comp">Найближчі змагання</p>
+      <div class="big" id="hero-comp">Завантаження…</div>
+      <div class="muted" style="color:#CBB9AC;margin-top:8px" id="hero-date"></div>
+      <ul>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFE1E2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="f1">Фото та відео кожного оплаченого поєдинку</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFE1E2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="f2">Слідкуємо за графіком: перенос татамі не завадить</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFE1E2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="f3">Оплата на банку Monobank, квитанцію додаєте тут же</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section id="prices">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="pk_eyebrow">Пакети</p>
+      <h2 data-i18n="pk_title">Пакети і ціни</h2>
+      <div class="packages" id="packages"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="how_eyebrow">Як це працює</p>
+      <h2 data-i18n="how_title">Три кроки</h2>
+      <div class="steps">
+        <div class="step"><b data-i18n="s1">Запис</b><span class="muted" data-i18n="s1t">Оберіть змагання, дисципліну спортсмена і пакет. Категорію визначимо за роком народження.</span></div>
+        <div class="step"><b data-i18n="s2">Оплата</b><span class="muted" data-i18n="s2t">Сплатіть на банку Monobank і додайте скриншот або PDF квитанції.</span></div>
+        <div class="step"><b data-i18n="s3">Зйомка</b><span class="muted" data-i18n="s3t">Фотограф отримає нагадування перед виступом і зніме кожен оплачений поєдинок.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="book">
+    <div class="wrap narrow">
+      <p class="eyebrow" data-i18n="book_eyebrow">Запис</p>
+      <h2 data-i18n="book_title">Записатися на зйомку</h2>
+
+      <!-- Крок 1: заявка -->
+      <div class="form-lang">
+        <span class="muted" data-i18n="lang_label">Мова сторінки</span>
+        <div class="lang big" role="group" aria-label="Мова / Language"><button type="button" data-lang="uk">Українська</button><button type="button" data-lang="en">English</button></div>
+      </div>
+      <form class="panel" id="form" novalidate>
+        <div id="no-comps" class="hidden"><b data-i18n="no_comps">Зараз немає відкритих змагань.</b><div class="muted" data-i18n="no_comps_t">Щойно відкриється запис, змагання з’являться тут.</div></div>
+        <div id="form-body">
+          <div class="field" style="margin-top:0">
+            <span class="label" data-i18n="l_comp">Змагання</span>
+            <div class="choice" id="comps"></div>
+          </div>
+          <div class="field">
+            <span class="label" data-i18n="l_role">Хто записується</span>
+            <div class="seg" id="role"></div>
+          </div>
+          <div class="field">
+            <label for="name" id="name-label">ПІБ спортсмена</label>
+            <input type="text" id="name" autocomplete="name" placeholder="Прізвище Ім’я По батькові" data-i18n-ph="ph_name" maxlength="120">
+          </div>
+          <div id="athlete">
+            <div class="field">
+              <span class="label" data-i18n="l_sex">Стать</span>
+              <div class="seg" id="sex"></div>
+            </div>
+            <div class="field">
+              <label for="birth" data-i18n="l_birth">Дата народження</label>
+              <input type="text" id="birth" inputmode="numeric" placeholder="21.12.2012" maxlength="10">
+            </div>
+            <div id="cat-info"></div>
+            <div class="field hidden" id="cat-field">
+              <span class="label" data-i18n="l_cat">Категорія</span>
+              <div class="pills" id="cats"></div>
+            </div>
+            <div class="field hidden" id="disc-field">
+              <span class="label" data-i18n="l_disc">Дисципліна</span>
+              <div class="pills" id="discs"></div>
+              <div id="slot"></div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label" data-i18n="l_pkg">Пакет</span>
+            <div class="choice" id="pkgs"></div>
+          </div>
+          <div class="field">
+            <label for="phone" data-i18n="l_phone">Ваш номер телефону</label>
+            <input type="tel" id="phone" autocomplete="tel" placeholder="067 123 45 67" data-i18n-ph="ph_phone">
+            <div class="muted" style="font-size:14px;margin-top:6px" data-i18n="phone_hint">Щоб зв’язатися щодо зйомки. Увійдіть з цим номером у застосунок Beyond Tatami — і побачите свої записи.</div>
+          </div>
+          <div class="trap" aria-hidden="true"><label>Сайт <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+          <label class="consent"><input type="checkbox" id="consent"> <span data-i18n="consent">Погоджуюсь на обробку цих даних (ПІБ, дата народження, телефон) для запису на зйомку згідно з <a href="privacy.html" class="privacy-link" target="_blank">політикою конфіденційності</a>. Якщо записую дитину — я її законний представник.</span></label>
+          <div class="sticky-total">
+            <span class="muted" data-i18n="to_pay">До сплати</span>
+            <span class="sum" id="total">—</span>
+          </div>
+          <div class="error" id="form-error"></div>
+          <button class="btn block" id="submit" type="submit" style="margin-top:14px" disabled>Записатися</button>
+        </div>
+      </form>
+
+      <!-- Крок 2: оплата -->
+      <div id="pay" class="hidden">
+        <div class="pay-head">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+            <p class="eyebrow" id="pay-comp"></p>
+            <span class="status" id="pay-status"></span>
+          </div>
+          <div class="name" id="pay-name"></div>
+          <div style="color:#CBB9AC" id="pay-what"></div>
+          <div class="sum" id="pay-sum"></div>
+        </div>
+
+        <div id="pay-steps">
+          <div class="panel" style="margin-top:14px">
+            <p class="eyebrow" data-i18n="p1">1 · Оплата</p>
+            <a class="btn block" id="jar" target="_blank" rel="noopener">Оплатити на банку</a>
+            <div id="card-box" class="hidden" style="margin-top:18px">
+              <div class="label" id="card-holder">Картка</div>
+              <div class="cardno" id="card-no"></div>
+            </div>
+            <div class="row2">
+              <button class="btn sky small" id="copy-card" type="button" data-i18n="copy_card">Копіювати картку</button>
+              <button class="btn sky small" id="copy-sum" type="button" data-i18n="copy_sum">Копіювати суму</button>
+            </div>
+            <div class="muted" style="font-size:14px;margin-top:12px" id="pay-comment"></div>
+          </div>
+
+          <div class="panel" style="margin-top:14px">
+            <p class="eyebrow" data-i18n="p2">2 · Квитанція</p>
+            <label class="upload" id="upload-label">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#341F1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              <b id="upload-text">Я оплатив(ла) — додати квитанцію</b>
+              <span class="muted" style="font-size:14px" data-i18n="upload_hint">Скриншот або PDF, до 10 МБ</span>
+              <input type="file" id="file" accept="image/jpeg,image/png,image/heic,image/webp,application/pdf" class="hidden">
+            </label>
+            <div class="error" id="pay-error"></div>
+          </div>
+        </div>
+
+        <div class="panel hidden" style="margin-top:14px" id="pay-done"></div>
+
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn ghost small" id="another" type="button" data-i18n="another">Записати ще когось</button>
+        </div>
+        <p class="muted" style="font-size:14px"><span data-i18n="save_link">Збережіть це посилання, щоб повернутися до оплати:</span> <a id="self-link" href="#" data-i18n="link_word">посилання на запис</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="footer">© Beyond Tatami · фото і відео на змаганнях з карате</span>
+    <span><a href="privacy.html" class="privacy-link" data-i18n="privacy">Політика конфіденційності</a> · <a href="mailto:dmytroskrypnyk01@gmail.com">dmytroskrypnyk01@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+'use strict';
+/* Адреса й публічний ключ Supabase підставляються під час збирання (npm run site:build). */
+const CFG = { url: 'https://qxmkqlgucevmdsjjgftf.supabase.co', key: 'sb_publishable_5Ic-2L9PjnNFghzjCsKXJg_iY_hXE8k' };
+const DEMO = /[?&]demo\b/.test(location.search) || CFG.url.startsWith('__');
+const $ = (id) => document.getElementById(id);
+
+/* ================= Мова: українська / English ================= */
+const BASE = location.pathname.replace(/en\/(index\.html)?$/, '').replace(/index\.html$/, '');
+let LANG = /\/en\/(index\.html)?$/.test(location.pathname) || /[?&]lang=en\b/.test(location.search) ? 'en' : 'uk';
+
+/** Статичні тексти сторінки англійською (українські беруться з розмітки) */
+const EN = {
+  nav_book: 'Book', hero_eyebrow: 'Karate competition photo &amp; video', hero_title: 'Your bout —&nbsp;in&nbsp;frame',
+  hero_lead: 'Book a photo shoot for your athlete in two minutes. The photographer will know the category, tatami and start time and won’t miss a single bout.',
+  cta_book: 'Book a photo shoot', cta_prices: 'Packages &amp; prices', next_comp: 'Next competition',
+  f1: 'Photos and video of every paid bout', f2: 'We follow the live schedule: tatami changes are no problem', f3: 'Pay to a Monobank jar and upload the receipt right here',
+  pk_eyebrow: 'Packages', pk_title: 'Packages &amp; prices', how_eyebrow: 'How it works', how_title: 'Three steps',
+  s1: 'Book', s1t: 'Choose the competition, the athlete’s event and a package. We work out the age category from the year of birth.',
+  s2: 'Pay', s2t: 'Pay to the Monobank jar and upload a screenshot or PDF of the receipt.',
+  s3: 'Shoot', s3t: 'The photographer gets a reminder before your bout and shoots every paid bout.',
+  book_eyebrow: 'Booking', book_title: 'Book a photo shoot', lang_label: 'Page language',
+  no_comps: 'No competitions are open for booking right now.', no_comps_t: 'They will appear here as soon as booking opens.',
+  l_comp: 'Competition', l_role: 'Who is booking', l_sex: 'Sex', l_birth: 'Date of birth', l_cat: 'Category', l_disc: 'Event', l_pkg: 'Package',
+  l_phone: 'Your phone number', phone_hint: 'Any country, with the country code, e.g. +44 7700 900123. We use it only to contact you about the shoot.',
+  consent: 'I agree to the processing of this data (full name, date of birth, phone) to book the shoot under the <a href="privacy-en.html" class="privacy-link" target="_blank">privacy policy</a>. If I am booking for a child, I am their parent or legal guardian.',
+  to_pay: 'To pay', p1: '1 · Payment', p2: '2 · Receipt', copy_card: 'Copy card number', copy_sum: 'Copy amount',
+  upload_hint: 'Screenshot or PDF, up to 10 MB', another: 'Book someone else', save_link: 'Save this link to come back to the payment:', link_word: 'link to your booking',
+  footer: '© Beyond Tatami · karate competition photo &amp; video', privacy: 'Privacy policy',
+  ph_name: 'First name Last name', ph_phone: '+44 7700 900123',
+};
+
+/** Тексти, що змінюються під час роботи: [українською, англійською] */
+const D = {
+  athleteName: ['ПІБ спортсмена', 'Athlete’s full name'], yourName: ['Ваше ПІБ', 'Your full name'],
+  male: ['Хлопець / чоловік', 'Boy / man'], female: ['Дівчина / жінка', 'Girl / woman'],
+  badBirth: ['Перевірте дату народження (ДД.ММ.РРРР)', 'Check the date of birth (DD.MM.YYYY)'],
+  noCat: ['Для цього віку немає категорії. Напишіть нам', 'There is no category for this age. Please contact us'],
+  cat: ['Категорія', 'Category'], ageBy: ['вік за роком народження', 'age by birth year'],
+  tatami: ['Татамі', 'Tatami'], startsAt: ['початок о', 'starts at'],
+  noSlot: ['Час і татамі з’являться, коли організатори опублікують графік.', 'Time and tatami will appear once the organisers publish the schedule.'],
+  book: ['Записатися', 'Book'], booking: ['Записуємо…', 'Booking…'],
+  forOfficials: ['Суддям і тренерам', 'Referees &amp; coaches'], forAthletes: ['Спортсменам', 'Athletes'],
+  soon: ['Скоро відкриємо запис', 'Booking opens soon'], yourBooking: ['Ваш запис', 'Your booking'],
+  pay: ['Оплатити', 'Pay'], card: ['Картка', 'Card'], comment: ['Коментар до платежу', 'Payment comment'],
+  gotReceipt: ['Квитанцію отримано', 'Receipt received'],
+  gotReceiptT: ['Перевіряємо оплату. Оновіть цю сторінку пізніше або увійдіть у застосунок з вашим номером.', 'We are checking your payment. Refresh this page later to see the status.'],
+  paid: ['Оплату підтверджено', 'Payment confirmed'], paidT: ['До зустрічі на змаганнях! Фотограф уже знає про вас.', 'See you at the competition! The photographer already knows about you.'],
+  rejected: ['Оплату не знайдено. Перевірте суму й реквізити та надішліть квитанцію ще раз.', 'We could not find the payment. Check the amount and details and upload the receipt again.'],
+  copied: ['Скопійовано', 'Copied'], uploading: ['Завантажуємо…', 'Uploading…'], upload: ['Я оплатив(ла) — додати квитанцію', 'I have paid — upload receipt'],
+  tooBig: ['Файл більший за 10 МБ', 'The file is larger than 10 MB'], loadFail: ['Не вдалося завантажити', 'Could not load'],
+  docTitle: ['Beyond Tatami — фото і відео на змаганнях з карате', 'Beyond Tatami — karate competition photo & video'],
+  docDesc: ['Запис і оплата фото- та відеозйомки вашого виступу на змаганнях з карате. Фотограф знає час і татамі.', 'Book and pay for photo and video coverage of your bout at karate competitions. The photographer knows your tatami and time.'],
+};
+const t = (k) => D[k][LANG === 'en' ? 1 : 0];
+
+const ROLE = { athlete: ['Спортсмен', 'Athlete'], judge: ['Суддя', 'Referee'], coach: ['Тренер', 'Coach'] };
+const STATUS = { awaiting: ['Очікує оплату', 'Awaiting payment'], checking: ['Перевіряється', 'Being checked'], paid: ['Оплачено', 'Paid'], rejected: ['Не оплачено', 'Not paid'] };
+const pick = (pair) => pair[LANG === 'en' ? 1 : 0];
+
+/** Помилки сервера англійською (за кодом) */
+const ERR_EN = {
+  COMPETITION_CLOSED: 'Booking for this competition is closed', BAD_PACKAGE: 'This package is not available', BAD_DISCIPLINE: 'The event does not match the athlete’s sex or age',
+  BAD_BIRTH_DATE: 'Check the date of birth', BAD_NAME: 'Enter the full name', BAD_PERSON: 'Enter sex and date of birth', BAD_PHONE: 'Enter the phone number with the country code, e.g. +44 7700 900123',
+  ALREADY_PAID: 'This person is already booked in this event and the payment is being checked or confirmed. Please contact us to change it',
+  RATE_LIMIT: 'Too many bookings. Please try again later', NOT_FOUND: 'Booking not found', NO_RECEIPT: 'Please attach the receipt', FILE_TOO_BIG: 'The file is larger than 10 MB',
+  BAD_FILE: 'Photos (JPG, PNG, HEIC) or PDF only', UPLOAD: 'Could not upload the receipt. Please try again', NETWORK: 'No connection. Check your internet', INTERNAL: 'Something went wrong. Please try again',
+};
+
+const MONTHS = {
+  uk: ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+const money = (k) => `${String(Math.round(k / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${LANG === 'en' ? 'UAH' : '₴'}`;
+const day = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[LANG][m - 1]}`; };
+const days = (a, b) => {
+  if (a === b) return day(a);
+  return a.slice(5, 7) === b.slice(5, 7) ? `${Number(a.slice(8))}–${day(b)}` : `${day(a)} – ${day(b)}`;
+};
+const kyivYear = () => Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Kyiv', year: 'numeric' }).format(new Date()));
+const time = (ts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+const discLabel = (d) => LANG === 'en'
+  ? (d.kind === 'kata' ? 'Kata' : d.kind === 'phantom' ? 'Kumite phantom' : `Kumite ${d.weight} kg`)
+  : (d.kind === 'kata' ? 'Ката' : d.kind === 'phantom' ? 'Куміте фантом' : `Куміте ${d.weight} кг`);
+const en = (o, f) => (LANG === 'en' && o?.[`${f}_en`]) || o?.[f] || '';
+const compLine = (c) => `${days(c.starts_on, c.ends_on)}${en(c, 'city') ? ` · ${en(c, 'city')}` : ''}`;
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) e.append(c);
+  return e;
+}
+function parseDmy(s) {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s.trim());
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso || Number(m[3]) < 1930 || d > new Date()) return null;
+  return iso;
+}
+function maskDmy(s) {
+  const d = s.replace(/\D/g, '').slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}.${d.slice(2)}`;
+  return `${d.slice(0, 2)}.${d.slice(2, 4)}.${d.slice(4)}`;
+}
+/** Українські номери або міжнародні з «+» (8–15 цифр) */
+function phoneOk(s) {
+  const v = s.trim();
+  const d = v.replace(/\D/g, '');
+  if (v.startsWith('+') || v.startsWith('00')) {
+    const i = v.startsWith('00') ? d.slice(2) : d;
+    return i.startsWith('380') ? i.length === 12 : /^[1-9]\d{7,14}$/.test(i);
+  }
+  return (d.length === 12 && d.startsWith('380')) || (d.length === 10 && d.startsWith('0')) || d.length === 9;
+}
+
+/** Застосувати мову до статичних текстів */
+const UK = new Map();
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach((e) => {
+    if (!UK.has(e)) UK.set(e, e.innerHTML);
+    const k = e.dataset.i18n;
+    e.innerHTML = LANG === 'en' && EN[k] ? EN[k] : UK.get(e);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach((e) => {
+    if (!e.dataset.ukPh) e.dataset.ukPh = e.placeholder;
+    e.placeholder = LANG === 'en' ? EN[e.dataset.i18nPh] : e.dataset.ukPh;
+  });
+  document.querySelectorAll('.privacy-link').forEach((a) => { a.href = `${BASE}${LANG === 'en' ? 'privacy-en.html' : 'privacy.html'}`; });
+  document.querySelectorAll('[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === LANG));
+  document.title = t('docTitle');
+  document.querySelector('meta[name=description]').setAttribute('content', t('docDesc'));
+}
+function setLang(l) {
+  if (l === LANG) return;
+  LANG = l;
+  try { localStorage.setItem('bt-lang', l); } catch { /* приватний режим */ }
+  const path = `${BASE}${l === 'en' ? 'en/' : ''}`;
+  history.replaceState(null, '', `${path}${location.search.replace(/[?&]lang=en\b/, '')}${location.hash}`);
+  applyLang();
+  if (CAT) { renderPackages(); render(); if (current) showPay(current, true); }
+}
+document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+/* ---------- Сервер ---------- */
+async function api(payload, isForm) {
+  if (DEMO) return demoApi(payload, isForm);
+  const res = await fetch(`${CFG.url}/functions/v1/site`, {
+    method: 'POST',
+    headers: isForm ? { apikey: CFG.key } : { apikey: CFG.key, 'Content-Type': 'application/json' },
+    body: isForm ? payload : JSON.stringify(payload),
+  }).catch(() => null);
+  const fail = (code, msg) => new Error(LANG === 'en' ? (ERR_EN[code] || ERR_EN.INTERNAL) : msg);
+  if (!res) throw fail('NETWORK', 'Немає зв’язку. Перевірте інтернет');
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw fail(body?.error?.code, body?.error?.message || 'Щось пішло не так. Спробуйте ще раз');
+  return body;
+}
+
+/* ---------- Демо-дані (сторінка з ?demo) ---------- */
+const DEMO_CAT = (() => {
+  const y = kyivYear();
+  const cats = [
+    { id: 'c1', sex: 'M', name: 'Кадети 14–15', name_en: 'Cadets 14–15', age_min: 14, age_max: 15 },
+    { id: 'c2', sex: 'F', name: 'Кадетки 14–15', name_en: 'Cadets 14–15', age_min: 14, age_max: 15 },
+    { id: 'c3', sex: 'M', name: '12–13 років', name_en: '12–13 years', age_min: 12, age_max: 13 },
+    { id: 'c4', sex: 'F', name: '12–13 років', name_en: '12–13 years', age_min: 12, age_max: 13 },
+  ];
+  const w = { c1: ['-52', '-57', '-63', '-70', '+70'], c2: ['-47', '-54', '-61', '+61'], c3: ['-40', '-45', '-50', '-55', '+55'], c4: ['-42', '-47', '-52', '+52'] };
+  const discs = [];
+  for (const c of cats) { discs.push({ id: `${c.id}k`, category_id: c.id, kind: 'kata', weight: null }); w[c.id].forEach((x, i) => discs.push({ id: `${c.id}${i}`, category_id: c.id, kind: 'kumite', weight: x })); }
+  return {
+    competitions: [
+      { id: 'k1', name: 'Кубок Києва з карате', name_en: 'Kyiv Karate Cup', city: 'Київ', city_en: 'Kyiv', starts_on: `${y + 1}-03-14`, ends_on: `${y + 1}-03-15` },
+      { id: 'k2', name: 'Чемпіонат України', name_en: 'Ukrainian Championship', city: 'Львів', city_en: 'Lviv', starts_on: `${y + 1}-04-18`, ends_on: `${y + 1}-04-19` },
+    ],
+    categories: cats, disciplines: discs,
+    packages: [
+      { id: 'p1', audience: 'athlete', name: '1 поєдинок', name_en: '1 bout', description: '25 фото + відео до 10 сек.', description_en: '25 photos + video up to 10 sec', price: 50000 },
+      { id: 'p2', audience: 'athlete', name: '2 поєдинки', name_en: '2 bouts', description: '40 фото + відео', description_en: '40 photos + video', price: 100000 },
+      { id: 'p3', audience: 'athlete', name: '3 поєдинки', name_en: '3 bouts', description: '70 фото + 2 відео', description_en: '70 photos + 2 videos', price: 130000 },
+      { id: 'p4', audience: 'athlete', name: 'Вся категорія', name_en: 'Whole category', description: '80+ фото + 2 відео + Reels', description_en: '80+ photos + 2 videos + Reels', price: 160000 },
+      { id: 'p5', audience: 'official', name: 'Суддя / тренер', name_en: 'Referee / coach', description: '30 фото + 10 відео', description_en: '30 photos + 10 videos', price: 100000 },
+    ],
+    settings: { jar_url: 'https://send.monobank.ua/jar/demo', card_number: '4441 1111 2222 3333', card_holder: 'Beyond Tatami', pay_comment: 'Фото' },
+    schedule: [{ competition_id: 'k1', discipline_id: 'c11', tatami: 3, starts_at: `${y + 1}-03-14T12:52:00Z` }],
+  };
+})();
+let demoReg = null;
+async function demoApi(p, isForm) {
+  await new Promise((r) => setTimeout(r, 350));
+  if (isForm) { demoReg.status = 'checking'; demoReg.has_receipt = true; return { registration: demoReg }; }
+  if (p.action === 'catalog') return DEMO_CAT;
+  if (p.action === 'status') return { registration: demoReg || { id: p.id, token: p.token, status: 'awaiting', price: 50000, full_name: 'Demo Athlete', competition_id: 'k1', package_id: 'p1' } };
+  const pkg = DEMO_CAT.packages.find((x) => x.id === p.package_id);
+  demoReg = { id: 'demo', token: 'demo', status: 'awaiting', price: pkg.price, full_name: p.full_name, competition_id: p.competition_id, discipline_id: p.discipline_id, package_id: p.package_id };
+  return { registration: demoReg };
+}
+
+/* ---------- Стан ---------- */
+let CAT = null;
+let current = null;
+const st = { comp: null, role: 'athlete', sex: null, cat: null, disc: null, pkg: null };
+
+function seg(container, options, value, onPick) {
+  container.replaceChildren(...options.map(([v, label]) => el('button', { type: 'button', class: v === value ? 'on' : '', onclick: () => onPick(v) }, label)));
+}
+
+function fitting() {
+  const iso = parseDmy($('birth').value);
+  if (st.role !== 'athlete' || !st.sex || !iso) return { iso, age: null, list: [] };
+  const age = kyivYear() - Number(iso.slice(0, 4));
+  return { iso, age, list: CAT.categories.filter((c) => c.sex === st.sex && age >= c.age_min && (c.age_max == null || age <= c.age_max)) };
+}
+
+function render() {
+  if (!CAT) return;
+  $('comps').replaceChildren(...CAT.competitions.map((c) => el('button', { type: 'button', class: c.id === st.comp ? 'on' : '', onclick: () => { st.comp = c.id; render(); } },
+    el('span', { class: 'grow' }, el('b', {}, en(c, 'name')), el('span', { class: 'muted' }, compLine(c))))));
+  seg($('role'), Object.entries(ROLE).map(([k, v]) => [k, pick(v)]), st.role, (v) => { st.role = v; st.pkg = null; render(); });
+  $('name-label').textContent = st.role === 'athlete' ? t('athleteName') : t('yourName');
+  $('athlete').classList.toggle('hidden', st.role !== 'athlete');
+  seg($('sex'), [['M', t('male')], ['F', t('female')]], st.sex, (v) => { st.sex = v; render(); });
+
+  const f = fitting();
+  if (f.list.length === 1) st.cat = f.list[0].id; else if (!f.list.some((c) => c.id === st.cat)) st.cat = null;
+  const info = $('cat-info');
+  info.replaceChildren();
+  if ($('birth').value.length === 10 && !f.iso) info.append(el('div', { class: 'error' }, t('badBirth')));
+  else if (f.age != null && !f.list.length) info.append(el('div', { class: 'error' }, t('noCat')));
+  else if (f.list.length === 1) info.append(el('div', { class: 'note' }, `${t('cat')}: ${en(f.list[0], 'name')} · ${t('ageBy')} ${f.age}`));
+  $('cat-field').classList.toggle('hidden', f.list.length < 2);
+  seg($('cats'), f.list.map((c) => [c.id, en(c, 'name')]), st.cat, (v) => { st.cat = v; render(); });
+
+  const ds = CAT.disciplines.filter((d) => d.category_id === st.cat);
+  if (!ds.some((d) => d.id === st.disc)) st.disc = null;
+  $('disc-field').classList.toggle('hidden', !st.cat);
+  seg($('discs'), ds.map((d) => [d.id, discLabel(d)]), st.disc, (v) => { st.disc = v; render(); });
+  const slot = st.disc && CAT.schedule.find((x) => x.discipline_id === st.disc && x.competition_id === st.comp);
+  $('slot').replaceChildren(...(slot && (slot.tatami || slot.starts_at)
+    ? [el('div', { class: 'note' }, [slot.tatami ? `${t('tatami')} ${slot.tatami}` : '', slot.starts_at ? `${t('startsAt')} ${time(slot.starts_at)}` : ''].filter(Boolean).join(' · '))]
+    : st.disc ? [el('div', { class: 'muted', style: 'font-size:14px;margin-top:8px' }, t('noSlot'))] : []));
+
+  const aud = st.role === 'athlete' ? 'athlete' : 'official';
+  const pk = CAT.packages.filter((p) => p.audience === aud);
+  if (!pk.some((p) => p.id === st.pkg)) st.pkg = pk.length === 1 ? pk[0].id : null;
+  $('pkgs').replaceChildren(...pk.map((p) => el('button', { type: 'button', class: p.id === st.pkg ? 'on' : '', onclick: () => { st.pkg = p.id; render(); } },
+    el('span', { class: 'grow' }, el('b', {}, en(p, 'name')), el('span', { class: 'muted' }, en(p, 'description'))), el('span', { class: 'p' }, money(p.price)))));
+  const pkg = pk.find((p) => p.id === st.pkg);
+  $('total').textContent = pkg ? money(pkg.price) : '—';
+
+  const ready = st.comp && $('name').value.trim().length >= 3 && st.pkg && phoneOk($('phone').value) && $('consent').checked &&
+    (st.role !== 'athlete' || (st.sex && f.iso && st.disc));
+  $('submit').disabled = !ready;
+  $('submit').textContent = pkg ? `${t('book')} · ${money(pkg.price)}` : t('book');
+}
+
+function renderPackages() {
+  $('packages').replaceChildren(...CAT.packages.map((p) => {
+    const tag = el('span', { class: 'eyebrow', style: 'margin:0' });
+    tag.innerHTML = p.audience === 'official' ? t('forOfficials') : t('forAthletes');
+    return el('div', { class: `pkg${p.audience === 'official' ? ' dark' : ''}` },
+      tag, el('span', { class: 'name' }, en(p, 'name')), el('span', { class: 'muted' }, en(p, 'description')), el('span', { class: 'price' }, money(p.price)));
+  }));
+  const c = CAT.competitions[0];
+  $('hero-comp').textContent = c ? en(c, 'name') : t('soon');
+  $('hero-date').textContent = c ? compLine(c) : '';
+}
+
+/* ---------- Оплата ---------- */
+function saveLink(r) {
+  const link = `${location.origin}${BASE}${LANG === 'en' ? 'en/' : ''}${DEMO ? '?demo' : ''}#r=${r.id}.${r.token}`;
+  $('self-link').href = link;
+  history.replaceState(null, '', link);
+}
+function showPay(r, quiet) {
+  current = r;
+  saveLink(r);
+  $('form').classList.add('hidden');
+  $('pay').classList.remove('hidden');
+  const comp = CAT?.competitions.find((c) => c.id === r.competition_id);
+  const pkg = CAT?.packages.find((p) => p.id === r.package_id);
+  const disc = CAT?.disciplines.find((d) => d.id === r.discipline_id);
+  const cat = disc && CAT.categories.find((c) => c.id === disc.category_id);
+  $('pay-comp').textContent = comp ? en(comp, 'name') : t('yourBooking');
+  $('pay-name').textContent = r.full_name;
+  $('pay-what').textContent = [cat && en(cat, 'name'), disc && discLabel(disc), pkg && en(pkg, 'name')].filter(Boolean).join(' · ');
+  $('pay-sum').textContent = money(r.price);
+  $('pay-status').textContent = pick(STATUS[r.status]);
+  $('pay-status').className = `status st-${r.status}`;
+
+  const s = CAT?.settings || {};
+  const comment = [s.pay_comment, r.full_name].filter(Boolean).join(' · ');
+  const canPay = r.status === 'awaiting' || r.status === 'rejected';
+  $('pay-steps').classList.toggle('hidden', !canPay);
+  if (s.jar_url) {
+    const u = new URL(s.jar_url); u.searchParams.set('a', String(Math.round(r.price / 100))); u.searchParams.set('t', comment.slice(0, 100));
+    $('jar').href = u.toString(); $('jar').textContent = `${t('pay')} ${money(r.price)}`; $('jar').classList.remove('hidden');
+  } else $('jar').classList.add('hidden');
+  $('card-box').classList.toggle('hidden', !s.card_number);
+  $('copy-card').classList.toggle('hidden', !s.card_number);
+  $('card-no').textContent = s.card_number || '';
+  $('card-holder').textContent = s.card_holder ? `${t('card')} · ${s.card_holder}` : t('card');
+  $('pay-comment').textContent = s.pay_comment ? `${t('comment')}: ${comment}` : '';
+
+  const done = $('pay-done');
+  done.classList.toggle('hidden', canPay);
+  done.replaceChildren(...(r.status === 'checking'
+    ? [el('b', {}, t('gotReceipt')), el('div', { class: 'muted' }, t('gotReceiptT'))]
+    : r.status === 'paid' ? [el('b', {}, t('paid')), el('div', { class: 'muted' }, t('paidT'))] : []));
+  $('pay-error').textContent = r.status === 'rejected' ? t('rejected') : '';
+  if (!quiet) document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function copy(btn, text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = btn.textContent; btn.textContent = t('copied'); setTimeout(() => { btn.textContent = old; }, 1800);
+  } catch { /* немає доступу до буфера */ }
+}
+
+/* ---------- Події ---------- */
+$('birth').addEventListener('input', (e) => { e.target.value = maskDmy(e.target.value); render(); });
+for (const id of ['name', 'phone', 'consent']) $(id).addEventListener('input', render);
+$('consent').addEventListener('change', render);
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('form-error').textContent = '';
+  const btn = $('submit'); btn.disabled = true; btn.textContent = t('booking');
+  try {
+    const f = fitting();
+    const { registration } = await api({
+      action: 'register', competition_id: st.comp, role: st.role, full_name: $('name').value, sex: st.role === 'athlete' ? st.sex : null,
+      birth_date: st.role === 'athlete' ? f.iso : null, discipline_id: st.role === 'athlete' ? st.disc : null, package_id: st.pkg,
+      phone: $('phone').value, website: $('website').value,
+    });
+    showPay(registration);
+  } catch (err) {
+    $('form-error').textContent = err.message;
+  } finally { render(); }
+});
+
+$('file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file || !current) return;
+  $('pay-error').textContent = '';
+  if (file.size > 10 * 1024 * 1024) { $('pay-error').textContent = t('tooBig'); return; }
+  $('upload-text').textContent = t('uploading');
+  try {
+    const fd = new FormData(); fd.append('id', current.id); fd.append('token', current.token); fd.append('file', file);
+    const { registration } = await api(fd, true);
+    showPay(registration);
+  } catch (err) {
+    $('pay-error').textContent = err.message;
+  } finally { $('upload-text').textContent = t('upload'); e.target.value = ''; }
+});
+$('copy-card').addEventListener('click', (e) => copy(e.currentTarget, (CAT?.settings?.card_number || '').replace(/\s/g, '')));
+$('copy-sum').addEventListener('click', (e) => copy(e.currentTarget, String(Math.round((current?.price || 0) / 100))));
+$('another').addEventListener('click', () => {
+  current = null;
+  history.replaceState(null, '', `${BASE}${LANG === 'en' ? 'en/' : ''}${location.search}#book`);
+  $('pay').classList.add('hidden'); $('form').classList.remove('hidden'); $('name').value = ''; $('birth').value = ''; st.disc = null; render();
+});
+
+/* ---------- Старт ---------- */
+(async function init() {
+  applyLang();
+  $('upload-text').textContent = t('upload');
+  try {
+    CAT = await api({ action: 'catalog' });
+  } catch (err) {
+    $('hero-comp').textContent = t('loadFail');
+    $('form-error').textContent = err.message;
+    return;
+  }
+  st.comp = CAT.competitions[0]?.id || null;
+  $('no-comps').classList.toggle('hidden', CAT.competitions.length > 0);
+  $('form-body').classList.toggle('hidden', CAT.competitions.length === 0);
+  renderPackages();
+  render();
+  // повернення за посиланням «#r=<id>.<token>»
+  const m = /#r=([0-9a-z-]+)\.([0-9a-z-]+)/i.exec(location.hash);
+  if (m) {
+    const [, id, token] = m;
+    try { const { registration } = await api({ action: 'status', id, token }); showPay(registration); } catch { /* посилання застаріле */ }
+  }
+})();
+</script>
+</body>
+</html>
