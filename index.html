@@ -310,14 +310,8 @@
           </div>
           <div class="field">
             <label for="name" id="name-label">ПІБ спортсмена</label>
-            <input type="text" id="name" autocomplete="name" placeholder="Прізвище Ім’я По батькові" data-i18n-ph="ph_name" maxlength="120">
-            <div class="error hidden" id="name-latin-err" data-i18n="name_latin_err">Use English letters only, e.g. Ivan Petrenko</div>
-          </div>
-          <div class="field" id="name-en-field">
-            <label for="name-en">Ім’я та прізвище англійською</label>
-            <input type="text" id="name-en" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ivan Petrenko" maxlength="120">
-            <div class="muted" style="font-size:13px;margin-top:6px">Латиницею, як у заявці на змагання чи в паспорті. Обов’язково.</div>
-            <div class="error hidden" id="name-en-err">Лише англійські літери, ім’я та прізвище, наприклад Ivan Petrenko</div>
+            <input type="text" id="name" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="Ivan Petrenko" maxlength="120">
+            <div class="error hidden" id="name-latin-err" data-i18n="name_latin_err">Напишіть ім’я та прізвище англійською, наприклад Ivan Petrenko</div>
           </div>
           <div id="athlete">
             <div class="field">
@@ -450,7 +444,7 @@ let LANG = detectLang();
 const EN = {
   nav_book: 'Book', hero_eyebrow: 'Karate competition photo &amp; video', hero_title: 'Your fight —&nbsp;<em>in&nbsp;frame</em>',
   hero_lead: 'Hi! My name is Inna and I’ll be your photographer from beyond the tatami.',
-  name_latin_err: 'Use English letters only — first and last name, e.g. Ivan Petrenko',
+  name_latin_err: 'Please write the first and last name in English, e.g. Ivan Petrenko',
   rules_title: 'Please read before booking', gal_title: 'Frames from the tatami', l_publish: 'Photos in my portfolio &amp; social media',
   publish_hint: 'Optional — it does not affect the booking.',
   cta_book: 'Book a photo shoot', cta_prices: 'Packages &amp; prices', next_comp: 'Next competition',
@@ -466,14 +460,14 @@ const EN = {
   to_pay: 'To pay', p1: '1 · Payment', p2: '2 · Receipt', copy_card: 'Copy card number', copy_sum: 'Copy amount',
   upload_hint: 'Screenshot or PDF, up to 10 MB', another: 'Book someone else', save_link: 'Save this link to come back to the payment:', link_word: 'link to your booking',
   footer: 'karate competition photo &amp; video', privacy: 'Privacy policy',
-  ph_name: 'First name Last name', ph_phone: '+44 7700 900123',
+  ph_phone: '+44 7700 900123',
   fx_note: 'Pay with Apple Pay, Google Pay or any Visa / Mastercard on the secure Monobank page. The page shows the amount in the local Ukrainian currency — your bank converts it automatically.',
   pp_note: 'Secure payment via PayPal — with your PayPal balance or any card. The amount in euro is filled in for you.',
 };
 
 /** Тексти, що змінюються під час роботи: [українською, англійською] */
 const D = {
-  athleteName: ['ПІБ спортсмена', 'Athlete’s full name'], yourName: ['Ваше ПІБ', 'Your full name'],
+  athleteName: ['Ім’я та прізвище спортсмена англійською', 'Athlete’s first and last name'], yourName: ['Ваше ім’я та прізвище англійською', 'Your first and last name'],
   male: ['Хлопець / чоловік', 'Boy / man'], female: ['Дівчина / жінка', 'Girl / woman'],
   badBirth: ['Перевірте дату народження (ДД.ММ.РРРР)', 'Check the date of birth (DD.MM.YYYY)'],
   noCat: ['Для цього віку немає категорії. Напишіть нам', 'There is no category for this age. Please contact us'],
@@ -718,12 +712,9 @@ function render() {
 
   seg($('publish'), [['yes', t('publishYes')], ['no', t('publishNo')]], st.publish, (v) => { st.publish = v; render(); });
   // ім’я англійською: на англійській версії — саме поле ПІБ, на українській — окреме обов’язкове поле
-  const isEn = LANG === 'en';
-  $('name-en-field').classList.toggle('hidden', isEn);
-  const nameEn = isEn ? $('name').value : $('name-en').value;
-  const nameEnOk = latinOk(nameEn);
-  $('name-latin-err').classList.toggle('hidden', !isEn || !$('name').value.trim() || nameEnOk || $('name').value.trim().length < 3);
-  $('name-en-err').classList.toggle('hidden', isEn || !$('name-en').value.trim() || nameEnOk || $('name-en').value.trim().length < 3);
+  // одне поле: ім’я та прізвище англійською (на обох версіях сайту)
+  const nameEnOk = latinOk($('name').value);
+  $('name-latin-err').classList.toggle('hidden', nameEnOk || $('name').value.trim().length < 3);
   const ready = st.comp && $('name').value.trim().length >= 3 && nameEnOk && st.pkg && phoneOk($('phone').value) && $('consent').checked && st.publish &&
     (st.role !== 'athlete' || (st.sex && f.iso && st.disc));
   $('submit').disabled = !ready;
@@ -905,7 +896,7 @@ async function copy(btn, text) {
 
 /* ---------- Події ---------- */
 $('birth').addEventListener('input', (e) => { e.target.value = maskDmy(e.target.value); render(); });
-for (const id of ['name', 'name-en', 'phone', 'consent']) $(id).addEventListener('input', render);
+for (const id of ['name', 'phone', 'consent']) $(id).addEventListener('input', render);
 $('consent').addEventListener('change', render);
 
 $('form').addEventListener('submit', async (e) => {
@@ -918,7 +909,7 @@ $('form').addEventListener('submit', async (e) => {
       action: 'register', competition_id: st.comp, role: st.role, full_name: $('name').value, sex: st.role === 'athlete' ? st.sex : null,
       birth_date: st.role === 'athlete' ? f.iso : null, discipline_id: st.role === 'athlete' ? st.disc : null, package_id: st.pkg,
       phone: $('phone').value, website: $('website').value, currency: LANG === 'en' ? 'EUR' : 'UAH', publish_ok: st.publish === 'yes',
-      full_name_en: LANG === 'en' ? $('name').value : $('name-en').value,
+      full_name_en: $('name').value,
     });
     showPay(registration);
   } catch (err) {
@@ -945,7 +936,7 @@ $('copy-sum').addEventListener('click', (e) => copy(e.currentTarget, String(Math
 $('another').addEventListener('click', () => {
   current = null;
   history.replaceState(null, '', `${BASE}${LANG === 'en' ? 'en/' : ''}${location.search}#book`);
-  $('pay').classList.add('hidden'); $('form').classList.remove('hidden'); $('name').value = ''; $('name-en').value = ''; $('birth').value = ''; st.disc = null; st.publish = null; render();
+  $('pay').classList.add('hidden'); $('form').classList.remove('hidden'); $('name').value = ''; $('birth').value = ''; st.disc = null; st.publish = null; render();
 });
 
 /* ---------- Старт ---------- */
