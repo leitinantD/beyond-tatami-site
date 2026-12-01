@@ -25,26 +25,23 @@
   body { margin: 0; background: var(--ink); color: var(--text); font: 400 15px/1.6 var(--mono); letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased; position: relative; overflow-x: hidden; overflow-x: clip; }
   /* плівка: зерно + віньєтка поверх усього */
-  body::before { content: ''; position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .065; mix-blend-mode: screen;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
+  /* зерно — готова маленька плитка (без фільтрів і накладання, щоб не гальмувало на телефоні) */
+  body::before { content: ''; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .55; background: url(assets/grain.png) repeat; }
   body::after { content: ''; position: fixed; inset: 0; z-index: 49; pointer-events: none;
     background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.65) 100%); }
-  @keyframes grain { 0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) } 60% { transform: translate(-2%,-1%) } 80% { transform: translate(3%,3%) } 100% { transform: translate(0,0) } }
   /* подряпини й пил плівки — тонкі вертикальні лінії, що ледь мерехтять */
-  .film { position: fixed; inset: 0; z-index: 48; pointer-events: none; mix-blend-mode: screen; }
+  .film { position: fixed; inset: 0; z-index: 48; pointer-events: none; }
   .film svg { width: 100%; height: 100%; }
   .film .scr { opacity: .45; }
-  /* фон — старий фотопапір: заломи, складки, текстура (статичний) */
-  .paper { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-  .paper svg { width: 100%; height: 100%; display: block; }
-  @keyframes flicker { 0%, 100% { opacity: .55; } 12% { opacity: .1; } 30% { opacity: .7; } 48% { opacity: 0; } 66% { opacity: .45; } 84% { opacity: .2; } }
-  /* засвіт плівки — теплий і холодний відблиск по краях екрана */
-  /* засвіти — у нерухомій рамці на весь екран, щоб не розширювати сторінку вбік */
-  .burns { position: fixed; inset: 0; z-index: 47; pointer-events: none; overflow: hidden; }
-  .burn { position: absolute; pointer-events: none; z-index: 47; border-radius: 50%; filter: blur(70px); mix-blend-mode: screen; opacity: .4; }
-  @keyframes burn { 0% { opacity: .35; transform: translateY(0) scale(1); } 50% { opacity: .6; } 100% { opacity: .3; transform: translateY(6%) scale(1.1); } }
-  @media (prefers-reduced-motion: reduce) { body::before, .leak, .film .scr, .burn { animation: none !important; } html { scroll-behavior: auto; } }
+  /* фон — розмита ч/б фотографія (готова картинка, scripts/gen-bg.py) + затемнення для читабельності */
+  .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #141414 url(assets/bg-wide.png) center / cover no-repeat; }
+  .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,8,9,.62), rgba(8,8,9,.38) 60%, rgba(8,8,9,.48)); }
+  @media (max-aspect-ratio: 4/5) {
+    .bg { background-image: url(assets/bg-tall.png); }
+    .bg::after { background: linear-gradient(180deg, rgba(8,8,9,.5), rgba(8,8,9,.66) 45%, rgba(8,8,9,.5)); }
+  }
+  .hero p.lead, .hero h1 { text-shadow: 0 1px 12px rgba(0,0,0,.55); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
   a { color: inherit; }
   ::selection { background: var(--ice); color: var(--ink); }
@@ -57,11 +54,9 @@
   .hidden { display: none !important; }
 
   /* світлові відблиски плівки */
-  .leak { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px); mix-blend-mode: screen; z-index: 0; }
-  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(-4%, 3%) scale(1.08); } }
 
   /* шапка */
-  header { position: sticky; top: 0; z-index: 20; background: rgba(11,11,12,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header { position: sticky; top: 0; z-index: 20; background: rgba(11,11,12,.86); border-bottom: 1px solid var(--line); }
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; }
   .logo { font-family: var(--script); font-size: 30px; line-height: 1; text-decoration: none; color: var(--white); padding-top: 6px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 54px; padding: 0 26px; border-radius: 999px; border: 0;
@@ -83,7 +78,7 @@
   .hero h1 em { font-style: normal; color: var(--ice); }
   .hero p.lead { color: var(--muted); max-width: 520px; margin: 0 0 32px; }
   .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .hero-card { position: relative; background: rgba(19,19,21,.66); border: 1px solid var(--line); border-radius: 22px; padding: 28px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .hero-card { position: relative; background: rgba(19,19,21,.66); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
   .hero-card .eyebrow { color: var(--ice); }
   .hero-card .big { font-family: var(--thin); font-weight: 200; font-size: 38px; line-height: 1.05; color: var(--white); }
   .hero-card ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
@@ -214,6 +209,7 @@
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
 <header>
   <div class="wrap">
     <a class="logo" href="#top">Beyond Tatami</a>
@@ -224,31 +220,6 @@
   </div>
 </header>
 
-<div class="paper" aria-hidden="true">
-  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <filter id="crumple" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.0032 0.0045" numOctaves="5" seed="7" result="n"/>
-        <feDiffuseLighting in="n" surfaceScale="3.2" lighting-color="#ffffff"><feDistantLight azimuth="225" elevation="62"/></feDiffuseLighting>
-      </filter>
-      <filter id="fiber" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="3"/>
-        <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.45"/>
-      </filter>
-      <filter id="soft"><feGaussianBlur stdDeviation="2.2"/></filter>
-      <filter id="soft2"><feGaussianBlur stdDeviation="6"/></filter>
-    </defs>
-    <rect width="1600" height="1000" fill="#0d0d0e"/>
-    <rect width="1600" height="1000" filter="url(#crumple)" opacity=".085"/>
-    <rect width="1600" height="1000" filter="url(#fiber)" opacity=".04"/>
-    <path d="M60 140 L138 172 L214 208 L289 245 L362 286 L439 321" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M60 140 L138 172 L214 208 L289 245 L362 286 L439 321" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M1180 40 L1145 107 L1133 182 L1109 255 L1073 322 L1045 392" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M1180 40 L1145 107 L1133 182 L1109 255 L1073 322 L1045 392" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M1350 760 L1294 714 L1228 686 L1166 650 L1101 618 L1040 580" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M1350 760 L1294 714 L1228 686 L1166 650 L1101 618 L1040 580" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M220 820 L279 790 L330 749 L385 711 L440 675 L502 653" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M220 820 L279 790 L330 749 L385 711 L440 675 L502 653" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M980 560 L1013 610 L1055 652 L1087 703 L1131 745 L1166 793" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M980 560 L1013 610 L1055 652 L1087 703 L1131 745 L1166 793" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M520 60 L545 106 L572 150 L585 200 L608 247 L632 293" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M520 60 L545 106 L572 150 L585 200 L608 247 L632 293" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M1460 330 L1420 356 L1380 383 L1347 418 L1307 444 L1271 476" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M1460 330 L1420 356 L1380 383 L1347 418 L1307 444 L1271 476" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M90 520 L146 515 L200 501 L256 501 L312 497 L368 498" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M90 520 L146 515 L200 501 L256 501 L312 497 L368 498" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M700 880 L735 847 L762 807 L790 768 L815 727 L840 686" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M700 880 L735 847 L762 807 L790 768 L815 727 L840 686" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/><path d="M1250 520 L1259 481 L1270 443 L1286 406 L1294 367 L1311 330" stroke="rgba(0,0,0,.3)" stroke-width="4" fill="none" filter="url(#soft)"/><path d="M1250 520 L1259 481 L1270 443 L1286 406 L1294 367 L1311 330" stroke="rgba(255,255,255,.075)" stroke-width="0.9" fill="none" transform="translate(-1.5 -1)"/>
-    <path d="M803 -10 L801 240 L805 520 L800 760 L803 1010" stroke="rgba(0,0,0,.45)" stroke-width="12" fill="none" filter="url(#soft2)"/><path d="M803 -10 L801 240 L805 520 L800 760 L803 1010" stroke="rgba(255,255,255,.12)" stroke-width="1.2" fill="none"/><path d="M803 -10 L801 240 L805 520 L800 760 L803 1010" stroke="rgba(0,0,0,.45)" stroke-width="2" fill="none" transform="translate(3 3)"/><path d="M-10 512 L380 516 L800 510 L1220 515 L1610 511" stroke="rgba(0,0,0,.45)" stroke-width="12" fill="none" filter="url(#soft2)"/><path d="M-10 512 L380 516 L800 510 L1220 515 L1610 511" stroke="rgba(255,255,255,.12)" stroke-width="1.2" fill="none"/><path d="M-10 512 L380 516 L800 510 L1220 515 L1610 511" stroke="rgba(0,0,0,.45)" stroke-width="2" fill="none" transform="translate(3 3)"/>
-  </svg>
-</div>
-<div class="burns" aria-hidden="true">
-  <div class="burn" aria-hidden="true" style="width:46vw;height:60vh;right:-22vw;top:8vh;background:radial-gradient(circle, rgba(255,236,214,.38), rgba(232,220,196,.14) 45%, transparent 70%)"></div>
-  <div class="burn" aria-hidden="true" style="width:38vw;height:50vh;left:-20vw;bottom:-12vh;background:radial-gradient(circle, rgba(201,221,242,.26), transparent 70%)"></div>
-</div>
 <div class="film" aria-hidden="true">
   <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
     <g class="scr"><path d="M137 0 L139 260 L136 610 L138 1000" stroke="rgba(255,255,255,.22)" stroke-width="0.9" fill="none" vector-effect="non-scaling-stroke"/></g>
@@ -258,8 +229,6 @@
 </div>
 <main id="top">
   <div class="hero-zone">
-    <div class="leak" aria-hidden="true" style="width:560px;height:420px;right:-160px;top:40px;background:radial-gradient(circle, rgba(255,255,255,.55), rgba(201,221,242,.18) 45%, transparent 70%)"></div>
-    <div class="leak" aria-hidden="true" style="width:420px;height:320px;left:-180px;bottom:-120px;background:radial-gradient(circle, rgba(232,220,196,.22), transparent 70%)"></div>
     <div class="wrap hero">
       <div>
         <p class="eyebrow" data-i18n="hero_eyebrow">Фото і відео на змаганнях з карате</p>
@@ -313,7 +282,6 @@
   </section>
 
   <section id="book">
-    <div class="leak" aria-hidden="true" style="width:520px;height:420px;right:-220px;top:120px;background:radial-gradient(circle, rgba(201,221,242,.20), transparent 70%)"></div>
     <div class="wrap narrow">
       <div class="sec-head"><p class="script">Book your spot</p><h2 data-i18n="book_title">Записатися на зйомку</h2></div>
 
@@ -385,7 +353,6 @@
       <!-- Крок 2: оплата -->
       <div id="pay" class="hidden">
         <div class="pay-head">
-          <div class="leak" aria-hidden="true" style="width:340px;height:260px;right:-120px;top:-80px;background:radial-gradient(circle, rgba(255,255,255,.35), rgba(201,221,242,.12) 45%, transparent 70%);filter:blur(40px)"></div>
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
             <p class="eyebrow" id="pay-comp"></p>
             <span class="status" id="pay-status"></span>
