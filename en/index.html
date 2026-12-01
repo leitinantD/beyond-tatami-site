@@ -12,10 +12,9 @@
 <style>
   :root {
     --ink: #0B0B0C; --coal: #131315; --graphite: #1C1C1F; --smoke: #26262A;
-    /* на світлому фоні (розмита ч/б фотографія): темний текст */
-    --line: rgba(0,0,0,.16); --line-hi: rgba(0,0,0,.32);
-    --text: #141414; --muted: #474747; --faint: #737373;
-    --ice: #4d6c8a; --ice-deep: #7F9FBD; --sky: #CFE1E2; --beige: #E8DCC4; --white: #0B0B0C; --on-strong: #FFFFFF;
+    --line: rgba(255,255,255,.12); --line-hi: rgba(255,255,255,.28);
+    --text: #EDEBE6; --muted: #A3A19C; --faint: #6E6D69;
+    --ice: #C9DDF2; --ice-deep: #7F9FBD; --sky: #CFE1E2; --beige: #E8DCC4; --white: #FFFFFF; --on-strong: #0B0B0C;
     --danger: #F1A592; --danger-bg: rgba(241,165,146,.14);
     --script: 'Ballet', 'Snell Roundhand', cursive;
     --mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -32,22 +31,17 @@
   html { scroll-behavior: smooth; background: var(--ink); overflow-x: hidden; overflow-x: clip; }
   body { margin: 0; background: var(--ink); color: var(--text); font: 400 15px/1.6 var(--mono); letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased; position: relative; overflow-x: hidden; overflow-x: clip; }
-  /* плівка: зерно + віньєтка поверх усього */
-  /* зерно — готова маленька плитка (без фільтрів і накладання, щоб не гальмувало на телефоні) */
-  body::before { content: ''; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .55; background: url(assets/grain.png) repeat; }
+  /* віньєтка поверх усього (зерно й подряпини — у самій картинці фону) */
   body::after { content: ''; position: fixed; inset: 0; z-index: 49; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(0,0,0,.25) 100%); }
+    background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%); }
   /* подряпини й пил плівки — тонкі вертикальні лінії, що ледь мерехтять */
   .film { position: fixed; inset: 0; z-index: 48; pointer-events: none; }
   .film svg { width: 100%; height: 100%; }
   .film .scr { opacity: .45; }
-  /* фон — розмита ч/б фотографія (готова картинка, scripts/gen-bg.py) + затемнення для читабельності */
-  .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #141414 url(assets/bg-wide.png) center / cover no-repeat; }
+  /* фон — чорна поверхня з подряпинами й пилом (готова картинка, scripts/gen-scratch-bg.py) */
+  .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #0d0d0e url(assets/bg-scratch.jpg) center / cover no-repeat; }
   .bg::after { content: none; }
-  @media (max-aspect-ratio: 4/5) {
-    .bg { background-image: url(assets/bg-tall.png); }
-  }
-  .hero p.lead, .hero h1 { text-shadow: 0 1px 14px rgba(255,255,255,.45); }
+  .hero p.lead, .hero h1 { text-shadow: 0 1px 14px rgba(0,0,0,.6); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
   a { color: inherit; }
@@ -84,7 +78,7 @@
   .hero h1 em { font-style: normal; color: var(--ice); }
   .hero p.lead { color: var(--muted); max-width: 520px; margin: 0 0 32px; }
   .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .hero-card { position: relative; background: rgba(19,19,21,.92); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+  .hero-card { position: relative; background: rgba(19,19,21,.82); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
   .hero-card .eyebrow { color: var(--ice); }
   .hero-card .big { font-family: var(--thin); font-weight: 200; font-size: 38px; line-height: 1.05; color: var(--white); }
   .hero-card ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
