@@ -338,9 +338,10 @@
             <div class="choice" id="pkgs"></div>
           </div>
           <div class="field">
-            <label for="phone" data-i18n="l_phone">Ваш номер телефону</label>
-            <input type="tel" id="phone" autocomplete="tel" placeholder="067 123 45 67" data-i18n-ph="ph_phone">
-            <div class="muted" style="font-size:14px;margin-top:6px" data-i18n="phone_hint">Щоб зв’язатися щодо зйомки. Увійдіть з цим номером у застосунок Beyond Tatami — і побачите свої записи.</div>
+            <label for="handle" data-i18n="l_handle">Ваш нік в Instagram або Telegram</label>
+            <input type="text" id="handle" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@beyondtatami" maxlength="80">
+            <div class="muted" style="font-size:14px;margin-top:6px" data-i18n="handle_hint">Щоб зв’язатися щодо зйомки й надіслати фото.</div>
+            <div class="error hidden" id="handle-err" data-i18n="handle_err">Перевірте нік: лише англійські літери, цифри, крапка й підкреслення</div>
           </div>
           <div class="field">
             <span class="label" data-i18n="l_publish">Публікація фото в портфоліо та соцмережах</span>
@@ -348,7 +349,7 @@
             <div class="muted" style="font-size:13px;margin-top:6px" data-i18n="publish_hint">За бажанням — на запис це не впливає.</div>
           </div>
           <div class="trap" aria-hidden="true"><label>Сайт <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
-          <label class="consent"><input type="checkbox" id="consent"> <span data-i18n="consent">Погоджуюсь на обробку цих даних (ПІБ, дата народження, телефон) для запису на зйомку згідно з <a href="privacy.html" class="privacy-link" target="_blank">політикою конфіденційності</a> і приймаю <a href="#rules">правила запису</a>. Якщо записую дитину — я її законний представник.</span></label>
+          <label class="consent"><input type="checkbox" id="consent"> <span data-i18n="consent">Погоджуюсь на обробку цих даних (ім’я та прізвище, дата народження, нік у соцмережі) для запису на зйомку згідно з <a href="privacy.html" class="privacy-link" target="_blank">політикою конфіденційності</a> і приймаю <a href="#rules">правила запису</a>. Якщо записую дитину — я її законний представник.</span></label>
           <div class="sticky-total">
             <span class="muted" data-i18n="to_pay">До сплати</span>
             <span class="sum" id="total">—</span>
@@ -455,12 +456,11 @@ const EN = {
   book_eyebrow: 'Booking', book_title: 'Book a photo shoot', lang_label: 'Page language',
   no_comps: 'No competitions are open for booking right now.', no_comps_t: 'They will appear here as soon as booking opens.',
   l_comp: 'Competition', l_role: 'Who is booking', l_sex: 'Sex', l_birth: 'Date of birth', l_cat: 'Category', l_disc: 'Event', l_pkg: 'Package',
-  l_phone: 'Your phone number', phone_hint: 'Any country, with the country code, e.g. +44 7700 900123. We use it only to contact you about the shoot.',
-  consent: 'I agree to the processing of this data (full name, date of birth, phone) to book the shoot under the <a href="privacy-en.html" class="privacy-link" target="_blank">privacy policy</a> and accept the <a href="#rules">booking rules</a>. If I am booking for a child, I am their parent or legal guardian.',
+  l_handle: 'Your Instagram or Telegram username', handle_hint: 'So we can contact you about the shoot and send the photos.', handle_err: 'Check the username: English letters, numbers, dots and underscores only',
+  consent: 'I agree to the processing of this data (full name, date of birth, social media username) to book the shoot under the <a href="privacy-en.html" class="privacy-link" target="_blank">privacy policy</a> and accept the <a href="#rules">booking rules</a>. If I am booking for a child, I am their parent or legal guardian.',
   to_pay: 'To pay', p1: '1 · Payment', p2: '2 · Receipt', copy_card: 'Copy card number', copy_sum: 'Copy amount',
   upload_hint: 'Screenshot or PDF, up to 10 MB', another: 'Book someone else', save_link: 'Save this link to come back to the payment:', link_word: 'link to your booking',
   footer: 'karate competition photo &amp; video', privacy: 'Privacy policy',
-  ph_phone: '+44 7700 900123',
   fx_note: 'Pay with Apple Pay, Google Pay or any Visa / Mastercard on the secure Monobank page. The page shows the amount in the local Ukrainian currency — your bank converts it automatically.',
   pp_note: 'Secure payment via PayPal — with your PayPal balance or any card. The amount in euro is filled in for you.',
 };
@@ -498,7 +498,7 @@ const pick = (pair) => pair[LANG === 'en' ? 1 : 0];
 /** Помилки сервера англійською (за кодом) */
 const ERR_EN = {
   COMPETITION_CLOSED: 'Booking for this competition is closed', BAD_PACKAGE: 'This package is not available', BAD_DISCIPLINE: 'The event does not match the athlete’s sex or age',
-  BAD_BIRTH_DATE: 'Check the date of birth', BAD_NAME: 'Enter the full name', BAD_NAME_EN: 'Enter the first and last name in English letters, e.g. Ivan Petrenko', BAD_PERSON: 'Enter sex and date of birth', BAD_PHONE: 'Enter the phone number with the country code, e.g. +44 7700 900123',
+  BAD_BIRTH_DATE: 'Check the date of birth', BAD_NAME: 'Enter the full name', BAD_NAME_EN: 'Enter the first and last name in English letters, e.g. Ivan Petrenko', BAD_HANDLE: 'Enter your Instagram or Telegram username, e.g. @beyondtatami', BAD_PERSON: 'Enter sex and date of birth', BAD_PHONE: 'Enter the phone number with the country code, e.g. +44 7700 900123',
   ALREADY_PAID: 'This person is already booked in this event and the payment is being checked or confirmed. Please contact us to change it',
   RATE_LIMIT: 'Too many bookings. Please try again later', NOT_FOUND: 'Booking not found', NO_RECEIPT: 'Please attach the receipt', FILE_TOO_BIG: 'The file is larger than 10 MB',
   RATE_UNAVAILABLE: 'Could not get the exchange rate. Please try again in a minute', BAD_FILE: 'Photos (JPG, PNG, HEIC) or PDF only', UPLOAD: 'Could not upload the receipt. Please try again', NETWORK: 'No connection. Check your internet', INTERNAL: 'Something went wrong. Please try again',
@@ -560,14 +560,13 @@ function maskDmy(s) {
   return `${d.slice(0, 2)}.${d.slice(2, 4)}.${d.slice(4)}`;
 }
 /** Українські номери або міжнародні з «+» (8–15 цифр) */
-function phoneOk(s) {
-  const v = s.trim();
-  const d = v.replace(/\D/g, '');
-  if (v.startsWith('+') || v.startsWith('00')) {
-    const i = v.startsWith('00') ? d.slice(2) : d;
-    return i.startsWith('380') ? i.length === 12 : /^[1-9]\d{7,14}$/.test(i);
-  }
-  return (d.length === 12 && d.startsWith('380')) || (d.length === 10 && d.startsWith('0')) || d.length === 9;
+/** Нік: «@nick», «nick» або посилання instagram.com/nick, t.me/nick */
+function handleOf(v) {
+  let s = v.trim();
+  const m = s.match(/(?:instagram\.com|instagr\.am|t\.me|telegram\.me)\/([A-Za-z0-9._]+)/i);
+  if (m) s = m[1];
+  s = s.replace(/^@+/, '').replace(/\/+$/, '');
+  return /^[A-Za-z0-9._]{2,32}$/.test(s) ? s : null;
 }
 
 /** Застосувати мову до статичних текстів */
@@ -714,8 +713,10 @@ function render() {
   // ім’я англійською: на англійській версії — саме поле ПІБ, на українській — окреме обов’язкове поле
   // одне поле: ім’я та прізвище англійською (на обох версіях сайту)
   const nameEnOk = latinOk($('name').value);
+  const hv = $('handle').value.trim();
+  $('handle-err').classList.toggle('hidden', !hv || hv.length < 2 || !!handleOf(hv));
   $('name-latin-err').classList.toggle('hidden', nameEnOk || $('name').value.trim().length < 3);
-  const ready = st.comp && $('name').value.trim().length >= 3 && nameEnOk && st.pkg && phoneOk($('phone').value) && $('consent').checked && st.publish &&
+  const ready = st.comp && $('name').value.trim().length >= 3 && nameEnOk && st.pkg && handleOf($('handle').value) && $('consent').checked && st.publish &&
     (st.role !== 'athlete' || (st.sex && f.iso && st.disc));
   $('submit').disabled = !ready;
   $('submit').textContent = pkg ? `${t('book')} · ${pkgPrice(pkg)}` : t('book');
@@ -896,7 +897,7 @@ async function copy(btn, text) {
 
 /* ---------- Події ---------- */
 $('birth').addEventListener('input', (e) => { e.target.value = maskDmy(e.target.value); render(); });
-for (const id of ['name', 'phone', 'consent']) $(id).addEventListener('input', render);
+for (const id of ['name', 'handle', 'consent']) $(id).addEventListener('input', render);
 $('consent').addEventListener('change', render);
 
 $('form').addEventListener('submit', async (e) => {
@@ -908,7 +909,7 @@ $('form').addEventListener('submit', async (e) => {
     const { registration } = await api({
       action: 'register', competition_id: st.comp, role: st.role, full_name: $('name').value, sex: st.role === 'athlete' ? st.sex : null,
       birth_date: st.role === 'athlete' ? f.iso : null, discipline_id: st.role === 'athlete' ? st.disc : null, package_id: st.pkg,
-      phone: $('phone').value, website: $('website').value, currency: LANG === 'en' ? 'EUR' : 'UAH', publish_ok: st.publish === 'yes',
+      handle: $('handle').value, website: $('website').value, currency: LANG === 'en' ? 'EUR' : 'UAH', publish_ok: st.publish === 'yes',
       full_name_en: $('name').value,
     });
     showPay(registration);
