@@ -80,6 +80,10 @@
   .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
   .hero-card { position: relative; background: rgba(19,19,21,.82); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
   .hero-card .eyebrow { color: var(--ice); }
+  /* постер змагань (якщо є) — квадратна обкладинка зліва від назви */
+  .hero-card.with-art { display: grid; grid-template-columns: 132px 1fr; gap: 22px; align-items: center; }
+  .comp-art { width: 132px; height: 132px; object-fit: cover; border-radius: 14px; display: block; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+  @media (max-width: 480px) { .hero-card.with-art { grid-template-columns: 96px 1fr; gap: 16px; } .comp-art { width: 96px; height: 96px; border-radius: 12px; } .hero-card.with-art .big { font-size: 28px; } }
   .hero-card .big { font-family: var(--thin); font-weight: 200; font-size: 38px; line-height: 1.05; color: var(--white); }
   .hero-card ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
   .hero-card li { display: flex; gap: 12px; align-items: flex-start; color: var(--text); font-size: 14px; }
@@ -240,10 +244,13 @@
           <a class="btn ghost" href="#prices" data-i18n="cta_prices">Пакети і ціни</a>
         </div>
       </div>
-      <div class="hero-card">
-        <p class="eyebrow" id="hero-eyebrow" data-i18n="next_comp">Найближчі змагання</p>
-        <div class="big" id="hero-comp">Завантаження…</div>
-        <div class="muted" style="margin-top:8px;font-size:14px" id="hero-date"></div>
+      <div class="hero-card" id="hero-card">
+        <img class="comp-art hidden" id="hero-art" alt="" width="132" height="132">
+        <div class="comp-info">
+          <p class="eyebrow" id="hero-eyebrow" data-i18n="next_comp">Найближчі змагання</p>
+          <div class="big" id="hero-comp">Завантаження…</div>
+          <div class="muted" style="margin-top:8px;font-size:14px" id="hero-date"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -776,6 +783,10 @@ function renderRules() {
   $('rules-list').replaceChildren(...RULES.map((r) => { const li = el('li'); const d = el('div'); d.innerHTML = pick(typeof r === 'function' ? r() : r); li.append(d); return li; }));
 }
 
+/** Постери змагань: файл у site/assets/comps/, змагання — за словом у назві */
+const COMP_ART = [{ match: /venice|венец/i, src: 'assets/comps/venice-2026.jpg' }];
+const compArt = (c) => (COMP_ART.find((a) => a.match.test(`${c.name} ${c.name_en || ''}`)) || {}).src;
+
 function renderPackages() {
   $('packages').replaceChildren(...CAT.packages.map((p) => {
     const tag = el('span', { class: 'eyebrow', style: 'margin:0' });
@@ -786,6 +797,10 @@ function renderPackages() {
   const c = CAT.competitions[0];
   $('hero-comp').textContent = c ? en(c, 'name') : t('soon');
   $('hero-date').textContent = c ? compLine(c) : '';
+  const art = c && compArt(c);
+  $('hero-art').classList.toggle('hidden', !art);
+  $('hero-card').classList.toggle('with-art', !!art);
+  if (art) { $('hero-art').src = `${BASE}${art}`; $('hero-art').alt = en(c, 'name'); }
 }
 
 /* ---------- Оплата ---------- */
