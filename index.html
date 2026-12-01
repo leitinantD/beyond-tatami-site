@@ -743,7 +743,8 @@ function render() {
 const GALLERY = [];
 let galOn = 0;
 function renderGallery() {
-  const items = GALLERY.length ? GALLERY : DEMO ? Array.from({ length: 7 }, (_, i) => ({ cap: [`Приклад кадру ${i + 1}`, `Sample frame ${i + 1}`] })) : [];
+  // поки фото немає — порожні кадри-заглушки (власниця додасть фото пізніше)
+  const items = GALLERY.length ? GALLERY : Array.from({ length: 7 }, () => ({ cap: ['Фото скоро з’являться', 'Photos coming soon'] }));
   $('gallery').classList.toggle('hidden', !items.length);
   if (!items.length) return;
   if (galOn >= items.length) galOn = Math.floor(items.length / 2);
