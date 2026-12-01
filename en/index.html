@@ -25,13 +25,23 @@
   body { margin: 0; background: var(--ink); color: var(--text); font: 400 15px/1.6 var(--mono); letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased; position: relative; overflow-x: hidden; }
   /* плівка: зерно + віньєтка поверх усього */
-  body::before { content: ''; position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .16; mix-blend-mode: screen;
+  body::before { content: ''; position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .065; mix-blend-mode: screen;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     animation: grain 1.2s steps(6) infinite; }
   body::after { content: ''; position: fixed; inset: 0; z-index: 49; pointer-events: none;
     background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.65) 100%); }
   @keyframes grain { 0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) } 60% { transform: translate(-2%,-1%) } 80% { transform: translate(3%,3%) } 100% { transform: translate(0,0) } }
-  @media (prefers-reduced-motion: reduce) { body::before, .leak { animation: none !important; } html { scroll-behavior: auto; } }
+  /* подряпини й пил плівки — тонкі вертикальні лінії, що ледь мерехтять */
+  .film { position: fixed; inset: 0; z-index: 48; pointer-events: none; mix-blend-mode: screen; }
+  .film svg { width: 100%; height: 100%; }
+  .film .scr { animation: flicker 7s steps(1) infinite; }
+  .film .scr:nth-of-type(2) { animation-duration: 9.5s; animation-delay: -3s; }
+  .film .scr:nth-of-type(3) { animation-duration: 12s; animation-delay: -6s; }
+  @keyframes flicker { 0%, 100% { opacity: .55; } 12% { opacity: .1; } 30% { opacity: .7; } 48% { opacity: 0; } 66% { opacity: .45; } 84% { opacity: .2; } }
+  /* засвіт плівки — теплий і холодний відблиск по краях екрана */
+  .burn { position: fixed; pointer-events: none; z-index: 47; border-radius: 50%; filter: blur(70px); mix-blend-mode: screen; animation: burn 16s ease-in-out infinite alternate; }
+  @keyframes burn { 0% { opacity: .35; transform: translateY(0) scale(1); } 50% { opacity: .6; } 100% { opacity: .3; transform: translateY(6%) scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { body::before, .leak, .film .scr, .burn { animation: none !important; } html { scroll-behavior: auto; } }
 
   a { color: inherit; }
   ::selection { background: var(--ice); color: var(--ink); }
@@ -198,6 +208,15 @@
   </div>
 </header>
 
+<div class="burn" aria-hidden="true" style="width:46vw;height:60vh;right:-22vw;top:8vh;background:radial-gradient(circle, rgba(255,236,214,.38), rgba(232,220,196,.14) 45%, transparent 70%)"></div>
+<div class="burn" aria-hidden="true" style="width:38vw;height:50vh;left:-20vw;bottom:-12vh;background:radial-gradient(circle, rgba(201,221,242,.26), transparent 70%);animation-duration:21s"></div>
+<div class="film" aria-hidden="true">
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <g class="scr"><path d="M137 0 L139 260 L136 610 L138 1000" stroke="rgba(255,255,255,.22)" stroke-width="0.9" fill="none" vector-effect="non-scaling-stroke"/></g>
+    <g class="scr"><path d="M712 0 L711 180 L714 470" stroke="rgba(255,255,255,.16)" stroke-width="0.7" fill="none" vector-effect="non-scaling-stroke"/><path d="M864 380 L866 1000" stroke="rgba(255,255,255,.12)" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke"/></g>
+    <g class="scr"><path d="M421 120 L423 540" stroke="rgba(255,255,255,.14)" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke"/><circle cx="252" cy="318" r="1.6" fill="rgba(255,255,255,.35)"/><circle cx="781" cy="702" r="1.2" fill="rgba(255,255,255,.3)"/><path d="M590 820 q6 -9 15 -4" stroke="rgba(255,255,255,.25)" stroke-width="0.8" fill="none" vector-effect="non-scaling-stroke"/></g>
+  </svg>
+</div>
 <main id="top">
   <div class="hero-zone">
     <div class="leak" aria-hidden="true" style="width:560px;height:420px;right:-160px;top:40px;background:radial-gradient(circle, rgba(255,255,255,.55), rgba(201,221,242,.18) 45%, transparent 70%)"></div>
@@ -420,7 +439,7 @@ const EN = {
   footer: 'karate competition photo &amp; video', privacy: 'Privacy policy',
   ph_name: 'First name Last name', ph_phone: '+44 7700 900123',
   fx_note: 'Pay with Apple Pay, Google Pay or any Visa / Mastercard on the secure Monobank page. The page shows the amount in the local Ukrainian currency — your bank converts it automatically.',
-  pp_note: 'Secure payment via PayPal — with your PayPal balance or any card. The amount in euro is filled in for you; please add the athlete’s name in the note.',
+  pp_note: 'Secure payment via PayPal — with your PayPal balance or any card. The amount in euro is filled in for you.',
 };
 
 /** Тексти, що змінюються під час роботи: [українською, англійською] */
@@ -593,7 +612,7 @@ const DEMO_CAT = (() => {
       { id: 'p4', audience: 'athlete', name: 'Вся категорія', name_en: 'All category', description: '80+ фото + 2 відео + Reels', description_en: '60 photos + 3–7 short videos. Early birds: 3 edited reels as a gift', price: 160000, price_eur: 8000 },
       { id: 'p5', audience: 'official', name: 'Суддя / тренер', name_en: 'Referee / coach', description: '30 фото + 10 відео', description_en: '20 photos + 2–3 videos', price: 100000, price_eur: 2500 },
     ],
-    settings: { jar_url: 'https://send.monobank.ua/jar/demo', card_number: '4441 1111 2222 3333', card_holder: 'Beyond Tatami', pay_comment: 'Фото', paypal_url: 'https://paypal.me/demo' },
+    settings: { jar_url: 'https://send.monobank.ua/jar/demo', card_number: '4441 1111 2222 3333', card_holder: 'Beyond Tatami', pay_comment: 'Фото', paypal_url: 'demo@example.com' },
     schedule: [{ competition_id: 'k1', discipline_id: 'c11', tatami: 3, starts_at: `${y + 1}-03-14T12:52:00Z` }],
     eur_rate: 48,
   };
@@ -746,7 +765,17 @@ function showPay(r, quiet) {
   // іноземці (англійська версія, ціна в €) — PayPal; якщо PayPal не вказано — банка Monobank
   const paypal = foreign && s.paypal_url;
   if (paypal) {
-    $('jar').href = `${s.paypal_url.replace(/\/+$/, '')}/${r.price_eur % 100 ? (r.price_eur / 100).toFixed(2) : r.price_eur / 100}EUR`;
+    const eur = (r.price_eur / 100).toFixed(2);
+    if (s.paypal_url.includes('@')) {
+      // email акаунта PayPal — кнопка оплати PayPal із сумою в € і ПІБ у призначенні
+      const u = new URL('https://www.paypal.com/cgi-bin/webscr');
+      u.searchParams.set('cmd', '_xclick'); u.searchParams.set('business', s.paypal_url);
+      u.searchParams.set('amount', eur); u.searchParams.set('currency_code', 'EUR');
+      u.searchParams.set('item_name', `Beyond Tatami · ${r.full_name}`.slice(0, 120)); u.searchParams.set('no_shipping', '1');
+      $('jar').href = u.toString();
+    } else {
+      $('jar').href = `${s.paypal_url.replace(/\/+$/, '')}/${r.price_eur % 100 ? eur : r.price_eur / 100}EUR`;
+    }
     $('jar').textContent = `${t('payPaypal')} ${regPrice(r)}`; $('jar').classList.remove('hidden');
   } else if (s.jar_url) {
     const u = new URL(s.jar_url); u.searchParams.set('a', String(Math.round(r.price / 100))); u.searchParams.set('t', comment.slice(0, 100));
