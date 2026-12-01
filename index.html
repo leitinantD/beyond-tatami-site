@@ -311,6 +311,13 @@
           <div class="field">
             <label for="name" id="name-label">ПІБ спортсмена</label>
             <input type="text" id="name" autocomplete="name" placeholder="Прізвище Ім’я По батькові" data-i18n-ph="ph_name" maxlength="120">
+            <div class="error hidden" id="name-latin-err" data-i18n="name_latin_err">Use English letters only, e.g. Ivan Petrenko</div>
+          </div>
+          <div class="field" id="name-en-field">
+            <label for="name-en">Ім’я та прізвище англійською</label>
+            <input type="text" id="name-en" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ivan Petrenko" maxlength="120">
+            <div class="muted" style="font-size:13px;margin-top:6px">Латиницею, як у заявці на змагання чи в паспорті. Обов’язково.</div>
+            <div class="error hidden" id="name-en-err">Лише англійські літери, ім’я та прізвище, наприклад Ivan Petrenko</div>
           </div>
           <div id="athlete">
             <div class="field">
@@ -443,6 +450,7 @@ let LANG = detectLang();
 const EN = {
   nav_book: 'Book', hero_eyebrow: 'Karate competition photo &amp; video', hero_title: 'Your fight —&nbsp;<em>in&nbsp;frame</em>',
   hero_lead: 'Hi! My name is Inna and I’ll be your photographer from beyond the tatami.',
+  name_latin_err: 'Use English letters only — first and last name, e.g. Ivan Petrenko',
   rules_title: 'Please read before booking', gal_title: 'Frames from the tatami', l_publish: 'Photos in my portfolio &amp; social media',
   publish_hint: 'Optional — it does not affect the booking.',
   cta_book: 'Book a photo shoot', cta_prices: 'Packages &amp; prices', next_comp: 'Next competition',
@@ -496,7 +504,7 @@ const pick = (pair) => pair[LANG === 'en' ? 1 : 0];
 /** Помилки сервера англійською (за кодом) */
 const ERR_EN = {
   COMPETITION_CLOSED: 'Booking for this competition is closed', BAD_PACKAGE: 'This package is not available', BAD_DISCIPLINE: 'The event does not match the athlete’s sex or age',
-  BAD_BIRTH_DATE: 'Check the date of birth', BAD_NAME: 'Enter the full name', BAD_PERSON: 'Enter sex and date of birth', BAD_PHONE: 'Enter the phone number with the country code, e.g. +44 7700 900123',
+  BAD_BIRTH_DATE: 'Check the date of birth', BAD_NAME: 'Enter the full name', BAD_NAME_EN: 'Enter the first and last name in English letters, e.g. Ivan Petrenko', BAD_PERSON: 'Enter sex and date of birth', BAD_PHONE: 'Enter the phone number with the country code, e.g. +44 7700 900123',
   ALREADY_PAID: 'This person is already booked in this event and the payment is being checked or confirmed. Please contact us to change it',
   RATE_LIMIT: 'Too many bookings. Please try again later', NOT_FOUND: 'Booking not found', NO_RECEIPT: 'Please attach the receipt', FILE_TOO_BIG: 'The file is larger than 10 MB',
   RATE_UNAVAILABLE: 'Could not get the exchange rate. Please try again in a minute', BAD_FILE: 'Photos (JPG, PNG, HEIC) or PDF only', UPLOAD: 'Could not upload the receipt. Please try again', NETWORK: 'No connection. Check your internet', INTERNAL: 'Something went wrong. Please try again',
@@ -537,6 +545,11 @@ function el(tag, attrs = {}, ...kids) {
   }
   for (const c of kids) if (c != null) e.append(c);
   return e;
+}
+/** Ім’я та прізвище латиницею: два слова й більше, англійські літери, пробіл, дефіс, апостроф */
+function latinOk(v) {
+  const s = v.trim().replace(/\s+/g, ' ');
+  return s.length >= 3 && /^[A-Za-z][A-Za-z'’ .-]*[A-Za-z.]$/.test(s) && s.split(' ').filter((w) => /[A-Za-z]/.test(w)).length >= 2;
 }
 function parseDmy(s) {
   const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s.trim());
@@ -704,7 +717,14 @@ function render() {
   $('total').textContent = pkg ? pkgPrice(pkg) : '—';
 
   seg($('publish'), [['yes', t('publishYes')], ['no', t('publishNo')]], st.publish, (v) => { st.publish = v; render(); });
-  const ready = st.comp && $('name').value.trim().length >= 3 && st.pkg && phoneOk($('phone').value) && $('consent').checked && st.publish &&
+  // ім’я англійською: на англійській версії — саме поле ПІБ, на українській — окреме обов’язкове поле
+  const isEn = LANG === 'en';
+  $('name-en-field').classList.toggle('hidden', isEn);
+  const nameEn = isEn ? $('name').value : $('name-en').value;
+  const nameEnOk = latinOk(nameEn);
+  $('name-latin-err').classList.toggle('hidden', !isEn || !$('name').value.trim() || nameEnOk || $('name').value.trim().length < 3);
+  $('name-en-err').classList.toggle('hidden', isEn || !$('name-en').value.trim() || nameEnOk || $('name-en').value.trim().length < 3);
+  const ready = st.comp && $('name').value.trim().length >= 3 && nameEnOk && st.pkg && phoneOk($('phone').value) && $('consent').checked && st.publish &&
     (st.role !== 'athlete' || (st.sex && f.iso && st.disc));
   $('submit').disabled = !ready;
   $('submit').textContent = pkg ? `${t('book')} · ${pkgPrice(pkg)}` : t('book');
@@ -885,7 +905,7 @@ async function copy(btn, text) {
 
 /* ---------- Події ---------- */
 $('birth').addEventListener('input', (e) => { e.target.value = maskDmy(e.target.value); render(); });
-for (const id of ['name', 'phone', 'consent']) $(id).addEventListener('input', render);
+for (const id of ['name', 'name-en', 'phone', 'consent']) $(id).addEventListener('input', render);
 $('consent').addEventListener('change', render);
 
 $('form').addEventListener('submit', async (e) => {
@@ -898,6 +918,7 @@ $('form').addEventListener('submit', async (e) => {
       action: 'register', competition_id: st.comp, role: st.role, full_name: $('name').value, sex: st.role === 'athlete' ? st.sex : null,
       birth_date: st.role === 'athlete' ? f.iso : null, discipline_id: st.role === 'athlete' ? st.disc : null, package_id: st.pkg,
       phone: $('phone').value, website: $('website').value, currency: LANG === 'en' ? 'EUR' : 'UAH', publish_ok: st.publish === 'yes',
+      full_name_en: LANG === 'en' ? $('name').value : $('name-en').value,
     });
     showPay(registration);
   } catch (err) {
@@ -924,7 +945,7 @@ $('copy-sum').addEventListener('click', (e) => copy(e.currentTarget, String(Math
 $('another').addEventListener('click', () => {
   current = null;
   history.replaceState(null, '', `${BASE}${LANG === 'en' ? 'en/' : ''}${location.search}#book`);
-  $('pay').classList.add('hidden'); $('form').classList.remove('hidden'); $('name').value = ''; $('birth').value = ''; st.disc = null; st.publish = null; render();
+  $('pay').classList.add('hidden'); $('form').classList.remove('hidden'); $('name').value = ''; $('name-en').value = ''; $('birth').value = ''; st.disc = null; st.publish = null; render();
 });
 
 /* ---------- Старт ---------- */
