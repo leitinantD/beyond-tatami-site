@@ -32,10 +32,10 @@
   body { margin: 0; background: var(--ink); color: var(--text); font: 400 15px/1.6 var(--mono); letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased; position: relative; overflow-x: hidden; overflow-x: clip; }
   /* віньєтка поверх усього (зерно й подряпини — у самій картинці фону) */
-  body::after { content: ''; position: fixed; inset: 0; z-index: 49; pointer-events: none;
+  body::after { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%); }
   /* подряпини й пил плівки — тонкі вертикальні лінії, що ледь мерехтять */
-  .film { position: fixed; inset: 0; z-index: 48; pointer-events: none; }
+  .film { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
   .film svg { width: 100%; height: 100%; }
   .film .scr { opacity: .45; }
   /* фон — чорна поверхня з подряпинами й пилом (готова картинка, scripts/gen-scratch-bg.py) */
@@ -92,11 +92,14 @@
   h2 { font-family: var(--thin); font-weight: 200; letter-spacing: -0.005em; font-size: clamp(22px, 3vw, 30px); line-height: 1.1; margin: 0; color: var(--muted); }
 
   /* галерея: ряд кадрів, вибраний — більший, з підписом над ним */
-  .gal { display: flex; gap: 10px; align-items: center; overflow-x: auto; padding: 20px 22px 12px; margin: 0 -22px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .gal { display: flex; gap: 10px; align-items: center; overflow-x: auto; padding: 24px 22px 34px; margin: 0 -22px; scroll-snap-type: x proximity; scrollbar-width: none; }
   .gal::-webkit-scrollbar { display: none; }
   .gal figure { margin: 0; flex: none; width: 150px; aspect-ratio: 4 / 5; position: relative; cursor: pointer; scroll-snap-align: center; transition: width .35s ease; }
   .gal figure.on { width: 256px; cursor: default; }
   .gal img, .gal .ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* біла рамка, як у надрукованого фото — щоб кадри виділялися на темному фоні */
+  .gal img { border: 5px solid #F3F1EC; background: #F3F1EC; box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+  .gal figure.on img { border-width: 8px; }
   .gal .ph { background: linear-gradient(160deg, #2b2b2f, #151517 70%); border: 1px solid var(--line); display: flex; align-items: flex-end; padding: 10px; font: 400 11px var(--mono); color: var(--faint); }
   .gal figcaption { position: absolute; bottom: 100%; left: 0; width: 220%; margin-bottom: 10px; font: 400 10.5px/1.4 var(--mono); letter-spacing: .02em; text-transform: uppercase; color: var(--muted); opacity: 0; transition: opacity .3s; pointer-events: none; }
   .gal figure.on figcaption { opacity: 1; }
@@ -106,18 +109,13 @@
 
   /* пакети */
   .packages { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-  .pkg { background: var(--coal); border: 1px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 8px; transition: border-color .2s; }
-  .pkg:hover { border-color: var(--line-hi); }
+  .pkg { background: var(--coal); border: 1px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
   .pkg .price { font-family: var(--thin); font-weight: 200; font-size: 52px; line-height: 1; margin-top: auto; padding-top: 18px; color: var(--white); letter-spacing: -0.02em; }
   .pkg .name { font-weight: 500; font-size: 16px; color: var(--white); }
   .pkg .desc { color: var(--muted); font-size: 13.5px; }
   .gift { color: var(--ice); font-size: 13px; }
   .pkg .gift::before, .choice .gift::before { content: '+ '; }
   .choice .gift { display: block; margin-top: 4px; }
-  .pkg.top { border-color: rgba(201,221,242,.45); background: linear-gradient(160deg, rgba(201,221,242,.10), var(--coal) 55%); }
-  .pkg.top .eyebrow { color: var(--ice); }
-  .pkg.dark { border-color: rgba(232,220,196,.35); }
-  .pkg.dark .eyebrow { color: var(--beige); }
 
   /* кроки */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: s; }
@@ -772,8 +770,7 @@ function renderPackages() {
   $('packages').replaceChildren(...CAT.packages.map((p) => {
     const tag = el('span', { class: 'eyebrow', style: 'margin:0' });
     tag.innerHTML = p.audience === 'official' ? t('forOfficials') : t('forAthletes');
-    const top = p.audience === 'athlete' && p.fights == null;
-    return el('div', { class: `pkg${p.audience === 'official' ? ' dark' : top ? ' top' : ''}` },
+    return el('div', { class: 'pkg' },
       tag, el('span', { class: 'name' }, en(p, 'name')), ...descEls(p), el('span', { class: 'price' }, pkgPrice(p)));
   }));
   const c = CAT.competitions[0];
