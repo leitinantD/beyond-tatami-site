@@ -387,6 +387,18 @@
               <button class="btn sky small" id="copy-sum" type="button" data-i18n="copy_sum">Копіювати суму</button>
             </div>
             <div class="muted" style="font-size:14px;margin-top:12px" id="pay-comment"></div>
+            <!-- іноземцям: банківський переказ у євро (SEPA) на IBAN -->
+            <div id="bank-box" class="hidden" style="margin-top:6px">
+              <div class="label">Bank transfer · SEPA · EUR</div>
+              <div class="muted" id="bank-holder"></div>
+              <div class="cardno" id="bank-iban" style="font-size:19px"></div>
+              <div class="muted" style="font-size:14px;margin-top:4px" id="bank-bic"></div>
+              <div class="row2">
+                <button class="btn sky small" id="copy-iban" type="button">Copy IBAN</button>
+                <button class="btn sky small" id="copy-eur" type="button">Copy amount</button>
+              </div>
+              <div class="muted" style="font-size:14px;margin-top:12px" id="bank-ref"></div>
+            </div>
           </div>
 
           <div class="panel" style="margin-top:14px">
@@ -451,7 +463,7 @@ const EN = {
   cta_book: 'Book a photo shoot', cta_prices: 'Packages &amp; prices', next_comp: 'Next competition',
   pk_eyebrow: 'Packages', pk_title: 'Prices for European tournaments', how_eyebrow: 'How it works', how_title: 'Three steps',
   s1: 'Book', s1t: 'Choose the competition, the athlete’s event and a package. We work out the age category from the year of birth.',
-  s2: 'Pay', s2t: 'Pay via PayPal and upload a screenshot or PDF of the receipt.',
+  s2: 'Pay', s2t: 'Pay by bank transfer in euro and upload a screenshot or PDF of the receipt.',
   s3: 'Shoot', s3t: 'The photographer gets a reminder before your fight and shoots every paid fight.',
   book_eyebrow: 'Booking', book_title: 'Book a photo shoot', lang_label: 'Page language',
   no_comps: 'No competitions are open for booking right now.', no_comps_t: 'They will appear here as soon as booking opens.',
@@ -462,6 +474,7 @@ const EN = {
   upload_hint: 'Screenshot or PDF, up to 10 MB', another: 'Book someone else', save_link: 'Save this link to come back to the payment:', link_word: 'link to your booking',
   footer: 'karate competition photo &amp; video', privacy: 'Privacy policy',
   pp_note: 'Secure payment via PayPal — with your PayPal balance or any card. The amount in euro is filled in for you.',
+  bank_note: 'Pay by bank transfer in euro (SEPA) from your bank app — usually free within Europe. Please add the payment reference below so we can match your payment.',
 };
 
 /** Тексти, що змінюються під час роботи: [українською, англійською] */
@@ -639,7 +652,7 @@ const DEMO_CAT = (() => {
       { id: 'p4', audience: 'athlete', name: 'Вся категорія', name_en: 'All category', description: '80+ фото + 2 відео + Reels', description_en: '60 photos + 3–7 short videos. Early birds: 3 edited reels as a gift', price: 160000, price_eur: 8000 },
       { id: 'p5', audience: 'official', name: 'Суддя / тренер', name_en: 'Referee / coach', description: '30 фото + 10 відео', description_en: '20 photos + 2–3 videos', price: 100000, price_eur: 2500 },
     ],
-    settings: { jar_url: null, card_number: '4441 1111 2222 3333', card_holder: 'Beyond Tatami', pay_comment: 'Фото', paypal_url: 'demo@example.com' },
+    settings: { jar_url: null, card_number: '4441 1111 2222 3333', card_holder: 'Beyond Tatami', pay_comment: 'Фото', paypal_url: 'demo@example.com', iban: 'BE00 0000 0000 0000', iban_holder: 'Demo Holder', iban_bic: 'DEMOBEB1XXX' },
     schedule: [{ competition_id: 'k1', discipline_id: 'c11', tatami: 3, starts_at: `${y + 1}-03-14T12:52:00Z` }],
     eur_rate: 48,
   };
@@ -780,7 +793,7 @@ const RULES = [
     ];
   },
   ['<b>Ціна й оплата</b>Кожен пакет — за 1 спортсмена та/або 1 категорію. Оплата: готівкою або переказом на картку.',
-    '<b>Price &amp; payment</b>Each package is per 1 athlete and/or 1 category. Payment: cash or PayPal.'],
+    '<b>Price &amp; payment</b>Each package is per 1 athlete and/or 1 category. Payment: cash or bank transfer in euro (SEPA).'],
   ['<b>Готові фото</b>Оброблені фото — посиланням на онлайн-галерею протягом 1–2 днів після чемпіонату.',
     '<b>Delivery</b>Edited photos will be shared via a link to an online gallery within 1–2 days after the championship.'],
   [`<b>Зміни</b>Якщо спортсмен знявся, змінилась категорія чи графік — якнайшвидше напишіть мені в Instagram — ${IG} або в Telegram — ${TG}.`,
@@ -843,7 +856,9 @@ function showPay(r, quiet) {
   const canPay = r.status === 'awaiting' || r.status === 'rejected';
   $('pay-steps').classList.toggle('hidden', !canPay);
   // іноземці (англійська версія, ціна в €) — PayPal; українці — переказ на картку (банку Monobank не використовуємо)
-  const paypal = foreign && s.paypal_url;
+  // IBAN (переказ у євро) — основний спосіб для іноземців; PayPal — лише якщо IBAN не вказано
+  const bank = foreign && s.iban;
+  const paypal = foreign && !bank && s.paypal_url;
   if (paypal) {
     const eur = (r.price_eur / 100).toFixed(2);
     if (s.paypal_url.includes('@')) {
@@ -860,10 +875,17 @@ function showPay(r, quiet) {
   } else $('jar').classList.add('hidden');
   $('pay-methods').classList.toggle('hidden', !paypal);
   // реквізити ще не внесені — пояснюємо людині, а не показуємо порожній блок
-  const noDetails = foreign ? !paypal : !s.card_number;
+  const noDetails = foreign ? !paypal && !bank : !s.card_number;
   $('no-details').classList.toggle('hidden', !noDetails);
   $('no-details').textContent = noDetails ? t('noDetails') : '';
-  $('pay-fx').innerHTML = EN.pp_note;
+  $('pay-fx').innerHTML = bank ? EN.bank_note : EN.pp_note;
+  $('bank-box').classList.toggle('hidden', !bank);
+  if (bank) {
+    $('bank-holder').textContent = s.iban_holder ? `Recipient: ${s.iban_holder}` : '';
+    $('bank-iban').textContent = s.iban;
+    $('bank-bic').textContent = s.iban_bic ? `BIC / SWIFT: ${s.iban_bic}` : '';
+    $('bank-ref').textContent = `Payment reference: Beyond Tatami · ${r.full_name}`;
+  }
   $('pay-fx').classList.toggle('hidden', !foreign || noDetails);
   $('upload-text').textContent = t('upload');
   // іноземцям — PayPal; переказ на картку — для українців
@@ -928,6 +950,8 @@ $('file').addEventListener('change', async (e) => {
   } finally { $('upload-text').textContent = t('upload'); e.target.value = ''; }
 });
 $('copy-card').addEventListener('click', (e) => copy(e.currentTarget, (CAT?.settings?.card_number || '').replace(/\s/g, '')));
+$('copy-iban').addEventListener('click', (e) => copy(e.currentTarget, (CAT?.settings?.iban || '').replace(/\s/g, '')));
+$('copy-eur').addEventListener('click', (e) => copy(e.currentTarget, ((current?.price_eur || 0) / 100).toFixed(2)));
 $('copy-sum').addEventListener('click', (e) => copy(e.currentTarget, String(Math.round((current?.price || 0) / 100))));
 $('another').addEventListener('click', () => {
   current = null;
