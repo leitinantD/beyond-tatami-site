@@ -275,7 +275,7 @@
       <div class="sec-head"><p class="script">How it works</p><h2 data-i18n="how_title">Три кроки</h2></div>
       <div class="steps">
         <div class="step"><b data-i18n="s1">Запис</b><span class="muted" data-i18n="s1t">Оберіть змагання, дисципліну спортсмена і пакет. Категорію визначимо за роком народження.</span></div>
-        <div class="step"><b data-i18n="s2">Оплата</b><span class="muted" data-i18n="s2t">Сплатіть на банку Monobank і додайте скриншот або PDF квитанції.</span></div>
+        <div class="step"><b data-i18n="s2">Оплата</b><span class="muted" data-i18n="s2t">Перекажіть оплату на картку і додайте скриншот або PDF квитанції.</span></div>
         <div class="step"><b data-i18n="s3">Зйомка</b><span class="muted" data-i18n="s3t">Фотограф отримає нагадування перед виступом і зніме кожен оплачений поєдинок.</span></div>
       </div>
     </div>
@@ -375,8 +375,8 @@
           <div class="panel" style="margin-top:14px">
             <p class="eyebrow" data-i18n="p1">1 · Оплата</p>
             <div class="note hidden" id="pay-fx" style="margin:0 0 12px"></div>
-            <a class="btn block" id="jar" target="_blank" rel="noopener">Оплатити на банку</a>
-            <div class="methods" id="pay-methods">Apple Pay · Google Pay · Visa · Mastercard</div>
+            <a class="btn block hidden" id="jar" target="_blank" rel="noopener">PayPal</a>
+            <div class="methods hidden" id="pay-methods">PayPal · Visa · Mastercard</div>
             <div class="note hidden" id="no-details" style="margin:0"></div>
             <div id="card-box" class="hidden" style="margin-top:18px">
               <div class="label" id="card-holder">Картка</div>
@@ -461,7 +461,6 @@ const EN = {
   to_pay: 'To pay', p1: '1 · Payment', p2: '2 · Receipt', copy_card: 'Copy card number', copy_sum: 'Copy amount',
   upload_hint: 'Screenshot or PDF, up to 10 MB', another: 'Book someone else', save_link: 'Save this link to come back to the payment:', link_word: 'link to your booking',
   footer: 'karate competition photo &amp; video', privacy: 'Privacy policy',
-  fx_note: 'Pay with Apple Pay, Google Pay or any Visa / Mastercard on the secure Monobank page. The page shows the amount in the local Ukrainian currency — your bank converts it automatically.',
   pp_note: 'Secure payment via PayPal — with your PayPal balance or any card. The amount in euro is filled in for you.',
 };
 
@@ -640,7 +639,7 @@ const DEMO_CAT = (() => {
       { id: 'p4', audience: 'athlete', name: 'Вся категорія', name_en: 'All category', description: '80+ фото + 2 відео + Reels', description_en: '60 photos + 3–7 short videos. Early birds: 3 edited reels as a gift', price: 160000, price_eur: 8000 },
       { id: 'p5', audience: 'official', name: 'Суддя / тренер', name_en: 'Referee / coach', description: '30 фото + 10 відео', description_en: '20 photos + 2–3 videos', price: 100000, price_eur: 2500 },
     ],
-    settings: { jar_url: 'https://send.monobank.ua/jar/demo', card_number: '4441 1111 2222 3333', card_holder: 'Beyond Tatami', pay_comment: 'Фото', paypal_url: 'demo@example.com' },
+    settings: { jar_url: null, card_number: '4441 1111 2222 3333', card_holder: 'Beyond Tatami', pay_comment: 'Фото', paypal_url: 'demo@example.com' },
     schedule: [{ competition_id: 'k1', discipline_id: 'c11', tatami: 3, starts_at: `${y + 1}-03-14T12:52:00Z` }],
     eur_rate: 48,
   };
@@ -780,7 +779,7 @@ const RULES = [
       `<b>Booking deadline</b>Book no later than the day before the competition starts${by ? ` — for ${esc(c.name_en || c.name)}, by ${day(by)}` : ''}. Requests made after this time depend on my availability.`,
     ];
   },
-  ['<b>Ціна й оплата</b>Кожен пакет — за 1 спортсмена та/або 1 категорію. Оплата: готівкою або на банку Monobank.',
+  ['<b>Ціна й оплата</b>Кожен пакет — за 1 спортсмена та/або 1 категорію. Оплата: готівкою або переказом на картку.',
     '<b>Price &amp; payment</b>Each package is per 1 athlete and/or 1 category. Payment: cash or PayPal.'],
   ['<b>Готові фото</b>Оброблені фото — посиланням на онлайн-галерею протягом 1–2 днів після чемпіонату.',
     '<b>Delivery</b>Edited photos will be shared via a link to an online gallery within 1–2 days after the championship.'],
@@ -843,7 +842,7 @@ function showPay(r, quiet) {
   const comment = [s.pay_comment, r.full_name].filter(Boolean).join(' · ');
   const canPay = r.status === 'awaiting' || r.status === 'rejected';
   $('pay-steps').classList.toggle('hidden', !canPay);
-  // іноземці (англійська версія, ціна в €) — PayPal; якщо PayPal не вказано — банка Monobank
+  // іноземці (англійська версія, ціна в €) — PayPal; українці — переказ на картку (банку Monobank не використовуємо)
   const paypal = foreign && s.paypal_url;
   if (paypal) {
     const eur = (r.price_eur / 100).toFixed(2);
@@ -858,20 +857,16 @@ function showPay(r, quiet) {
       $('jar').href = `${s.paypal_url.replace(/\/+$/, '')}/${r.price_eur % 100 ? eur : r.price_eur / 100}EUR`;
     }
     $('jar').textContent = `${t('payPaypal')} ${regPrice(r)}`; $('jar').classList.remove('hidden');
-  } else if (s.jar_url) {
-    const u = new URL(s.jar_url); u.searchParams.set('a', String(Math.round(r.price / 100))); u.searchParams.set('t', comment.slice(0, 100));
-    $('jar').href = u.toString(); $('jar').textContent = `${t('pay')} ${regPrice(r)}`; $('jar').classList.remove('hidden');
   } else $('jar').classList.add('hidden');
-  $('pay-methods').textContent = paypal ? 'PayPal · Visa · Mastercard' : 'Apple Pay · Google Pay · Visa · Mastercard';
-  $('pay-methods').classList.toggle('hidden', !paypal && !s.jar_url);
+  $('pay-methods').classList.toggle('hidden', !paypal);
   // реквізити ще не внесені — пояснюємо людині, а не показуємо порожній блок
-  const noDetails = !paypal && !s.jar_url && (foreign || !s.card_number);
+  const noDetails = foreign ? !paypal : !s.card_number;
   $('no-details').classList.toggle('hidden', !noDetails);
   $('no-details').textContent = noDetails ? t('noDetails') : '';
-  $('pay-fx').innerHTML = paypal ? EN.pp_note : EN.fx_note;
+  $('pay-fx').innerHTML = EN.pp_note;
   $('pay-fx').classList.toggle('hidden', !foreign || noDetails);
   $('upload-text').textContent = t('upload');
-  // іноземцям — лише банка (вона приймає картки будь-якої країни); переказ на картку — для українців
+  // іноземцям — PayPal; переказ на картку — для українців
   $('card-box').classList.toggle('hidden', !s.card_number || foreign);
   $('copy-card').classList.toggle('hidden', !s.card_number || foreign);
   $('copy-sum').classList.toggle('hidden', foreign);
